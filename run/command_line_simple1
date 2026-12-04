@@ -1,0 +1,5 @@
+# from FASTA
+./simple.pl ../run/ ../genomes/sc64/ ../examples/sc64/ ../simple_v1_fa/ PEAKS043150_GCN4_P03069_MACS2 .fa 0 sc64 5 0.01 50000 0.99
+
+# from BED
+./simple.pl ../run/ ../genomes/sc64/ ../examples/sc64/ ../simple_v1_bed/ PEAKS043150_GCN4_P03069_MACS2 .bed 0 sc64 5 0.01 50000 0.99
