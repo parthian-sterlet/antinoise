@@ -64,7 +64,7 @@ chmod a+x build.sh
 separate compilation of all source files in VC++
 ## 1. Background sequences generaration: Genomic
 
-[background_genome_mono.cpp](https://github.com/parthian-sterlet/antinoise/blob/master/src/background_genome_mono.cpp)
+[version1 G/C content only](https://github.com/parthian-sterlet/antinoise/blob/master/src/background_genome_mono.cpp)
 1. path to whole genome sequences of chromosomes in plain format (the last symbol of path must be '/' and '\\' for Linux and Windows platforms, respectively), see the example of these files in PLAIN format for [the reference sequence of *S. cerevisiae* genome](https://github.com/parthian-sterlet/antinoise/blob/main/genomes/sc64/Saccharomyces_cerevisiae.R64-1-1.dna.toplevel.fa) in [this folder](https://github.com/parthian-sterlet/antinoise/tree/main/genomes/sc64)
 2. input FASTA file (foreground set)
 3. output FASTA file name without extension (background set), two extensions ".fa" and ".bed" define output files in FASTA and BED formats
@@ -79,6 +79,19 @@ separate compilation of all source files in VC++
 12. output file, additional output table compares (a) the A/T content for all input sequences that do not achieve the required number of found background sequences per one foreground sequence Rbf and (b) the average A/T content for the foreground set.
 13. output file, additional output table compares (a) the dinucleotide frequencies in all input sequences that do not achieve the required number of found background sequences per one foreground sequence Rbf and (b) the average dinucleotide frequencies for the foreground set.
 14. output file, current calculation progress, the fraction of completely processed foreground sequences, i.e. for each such foreground sequence exactly Rbf background sequences are found 
+
+[version2 G/C content only and either odd ratios for {CG}, {self-complementary dinucleotides CG,GC,AT,TA}, {{all ten complementary pairs AA/TT, AC/GT, AG/CT, AT, CA/TG, CC/GG, CG, GA/TC, GC, TA} ](https://github.com/parthian-sterlet/antinoise/blob/master/src/background_genome_mono.cpp)
+1. path to whole genome sequences of chromosomes in plain format (the last symbol of path must be '/' and '\\' for Linux and Windows platforms, respectively), see the example of these files in PLAIN format for [the reference sequence of *S. cerevisiae* genome](https://github.com/parthian-sterlet/antinoise/blob/main/genomes/sc64/Saccharomyces_cerevisiae.R64-1-1.dna.toplevel.fa) in [this folder](https://github.com/parthian-sterlet/antinoise/tree/main/genomes/sc64)
+2. input FASTA file (foreground set)
+3. output FASTA file name without extension (background set), two extensions ".fa" and ".bed" define output files in FASTA and BED formats
+4. integer value, required number of found background sequences per one foreground sequence, Rbf (default value 5)
+5. species and genome release (values hg38, mm10, rn6, zf11, dm6, and ce235; at10, gm21, zm73, and mp61; sc64 and sch294). The animals includes human *Homo sapiens* hg38, mouse *Mus musculus* mm10, rat *Rattus norvegicus* Rnor_6.0, zebrafish *Danio rerio* GRCz11, fly *Drosophila melanogaster* dm6, and roundworm *Caenorhabditis elegans* WBcel235; the plants are arabidopsis *Arabidopsis thaliana* TAIR10, soybean *Glycine max* v2.1, maize *Zea mays* B73, and liverwort *Marchantia polymorpha* MpTak v6.1; the fungi are baker's yeast *Saccharomyces cerevisiae* R64-1-1 and fission yeast *Schizosaccharomyces pombe* ASM294v2.
+6. double value, threshold for the fraction of completely processed input sequences allowing to stop calculations (default value 1, values in the range from 0.9 to 0.99 exclude input sequences with the deviant mono- and dinucleotide content making output data more homogeneous)
+7. integer value, set of selected dinucleotides: values 1,4 and 10 denote dinucleotides pairs {only one CG}, {four self-complementary CG,GC,AT,TA}, {all ten AA/TT, AC/GT, AG/CT, AT, CA/TG, CC/GG, CG, GA/TC, GC, TA}. These three options together with the variable of G/C content selection implies 2, 5 and 11 variables, correspondingly.
+8. integer value, length of background sequences. The value 0 means exact correspondence of sequence lengths in the foreground and background sets, any other value greater than zero will set the length of sequences in the background set.
+9. output file, additional output table compares the G/C content in the foreground and background sequence sets
+10. output file, additional output table compares the dinucleotide frequencies for all ten complementary pairs {AA/TT, AC/GT, AG/CT, AT, CA/TG, CC/GG, CG, GA/TC, and GC} Ain the foreground and background sequence sets.
+11. output file, current calculation progress, the fraction of completely processed foreground sequences, i.e. for each such foreground sequence exactly Rbf background sequences are found
 
 Example run [command_line_simple](https://github.com/parthian-sterlet/antinoise/blob/main/run/command_line_simple) uses a Perl script [simple.pl](https://github.com/parthian-sterlet/antinoise/blob/main/run/simple.pl). Top 1000 peaks from [GTRD](https://gtrd20-06.biouml.org/) for [ChIP-seq data](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM1470164) for TF GCN4 [(Spivak and Stormo, 2016)](https://doi.org/10.1534/g3.115.024331), [*S. cerevisiae* genome](https://ftp.ensemblgenomes.ebi.ac.uk/pub/fungi/release-57/fasta/saccharomyces_cerevisiae/dna/Saccharomyces_cerevisiae.R64-1-1.dna.toplevel.fa.gz) here and below provide examples of the tool.
 
