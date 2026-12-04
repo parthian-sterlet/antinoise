@@ -1,6 +1,6 @@
 #!/bin/sh
 
-chmod a+x simple.pl
+chmod a+x simple1.pl
 chmod a+x simple2.pl
 chmod a+x mask.pl
 chmod a+x no_mask.pl
