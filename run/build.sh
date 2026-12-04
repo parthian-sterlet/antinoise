@@ -4,7 +4,7 @@ chmod a+x simple.pl
 chmod a+x simple2.pl
 chmod a+x mask.pl
 chmod a+x no_mask.pl
-chmod a+x command_line_simple
+chmod a+x command_line_simple1
 chmod a+x command_line_simple2
 chmod a+x command_line_no_mask
 chmod a+x command_line_blacklisted
