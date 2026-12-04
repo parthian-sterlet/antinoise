@@ -2,13 +2,18 @@
 
 chmod a+x simple1.pl
 chmod a+x simple2.pl
-chmod a+x mask.pl
-chmod a+x no_mask.pl
 chmod a+x command_line_simple1
 chmod a+x command_line_simple2
-chmod a+x command_line_no_mask
-chmod a+x command_line_blacklisted
-chmod a+x command_line_whitelisted
+chmod a+x mask1.pl
+chmod a+x no_mask1.pl
+chmod a+x command_line_no_mask1
+chmod a+x command_line_blacklisted1
+chmod a+x command_line_whitelisted1
+chmod a+x mask2.pl
+chmod a+x no_mask2.pl
+chmod a+x command_line_no_mask2
+chmod a+x command_line_blacklisted2
+chmod a+x command_line_whitelisted2
 
 g++ -o area_self_overlap.exe ../src/area_self_overlap.cpp
 g++ -o background_genome_mono.exe ../src/background_genome_mono.cpp
