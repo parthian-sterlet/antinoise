@@ -64,7 +64,7 @@ chmod a+x build.sh
 separate compilation of all source files in VC++
 ## 1. Background sequences generaration: Genomic
 
-[version1 G/C content only](https://github.com/parthian-sterlet/antinoise/blob/master/src/background_genome_mono.cpp)
+[version 1](https://github.com/parthian-sterlet/antinoise/blob/master/src/background_genome_mono.cpp), G/C content only
 1. path to whole genome sequences of chromosomes in plain format (the last symbol of path must be '/' and '\\' for Linux and Windows platforms, respectively), see the example of these files in PLAIN format for [the reference sequence of *S. cerevisiae* genome](https://github.com/parthian-sterlet/antinoise/blob/main/genomes/sc64/Saccharomyces_cerevisiae.R64-1-1.dna.toplevel.fa) in [this folder](https://github.com/parthian-sterlet/antinoise/tree/main/genomes/sc64)
 2. input FASTA file (foreground set)
 3. output FASTA file name without extension (background set), two extensions ".fa" and ".bed" define output files in FASTA and BED formats
@@ -80,7 +80,7 @@ separate compilation of all source files in VC++
 13. output file, additional output table compares (a) the dinucleotide frequencies in all input sequences that do not achieve the required number of found background sequences per one foreground sequence Rbf and (b) the average dinucleotide frequencies for the foreground set.
 14. output file, current calculation progress, the fraction of completely processed foreground sequences, i.e. for each such foreground sequence exactly Rbf background sequences are found 
 
-[version2 G/C content only and either odd ratios for {CG}, {self-complementary dinucleotides CG,GC,AT,TA}, {{all ten complementary pairs AA/TT, AC/GT, AG/CT, AT, CA/TG, CC/GG, CG, GA/TC, GC, TA} ](https://github.com/parthian-sterlet/antinoise/blob/master/src/background_genome_mono.cpp)
+[version 2](https://github.com/parthian-sterlet/antinoise/blob/master/src/background_genome_mono.cpp),  G/C content only and either odd ratios for {CG}, {self-complementary dinucleotides CG,GC,AT,TA}, {{all ten complementary pairs AA/TT, AC/GT, AG/CT, AT, CA/TG, CC/GG, CG, GA/TC, GC, TA}
 1. path to whole genome sequences of chromosomes in plain format (the last symbol of path must be '/' and '\\' for Linux and Windows platforms, respectively), see the example of these files in PLAIN format for [the reference sequence of *S. cerevisiae* genome](https://github.com/parthian-sterlet/antinoise/blob/main/genomes/sc64/Saccharomyces_cerevisiae.R64-1-1.dna.toplevel.fa) in [this folder](https://github.com/parthian-sterlet/antinoise/tree/main/genomes/sc64)
 2. input FASTA file (foreground set)
 3. output FASTA file name without extension (background set), two extensions ".fa" and ".bed" define output files in FASTA and BED formats
