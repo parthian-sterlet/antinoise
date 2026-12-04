@@ -5,15 +5,13 @@ Here we introduce a tool that implements an approach to generate a set of backgr
 
 Input data of this tool include foreground sequences in BED or FASTA format, and the reference genome sequences in PLAIN format (each chromosome i a separate file containing only letters for nucleotides). 
 
-The [major](https://github.com/parthian-sterlet/antinoise/blob/main/src/background_genome_mono.cpp) program runs from a [command_line_simple](https://github.com/parthian-sterlet/antinoise/blob/main/run/command_line_simple) using the perl script [simple.pl](https://github.com/parthian-sterlet/antinoise/blob/main/run/simple.pl). This run requires a version of the reference genome in PLAIN format, this version can be either unmasked or masked. 
+The major programs of the [1st](https://github.com/parthian-sterlet/antinoise/blob/main/src/background_genome_mono.cpp) and [2nd](https://github.com/parthian-sterlet/antinoise/blob/main/src/background_genome_md.cpp) versions run from a [simple1](https://github.com/parthian-sterlet/antinoise/blob/main/run/command_line_simple1) and [simple2](https://github.com/parthian-sterlet/antinoise/blob/main/run/command_line_simple2) command lines using the perl scripts [simple1.pl](https://github.com/parthian-sterlet/antinoise/blob/main/run/simple1.pl) and [simple2.pl](https://github.com/parthian-sterlet/antinoise/blob/main/run/simple2.pl). These runs require a version of the reference genome in PLAIN format, this version can be either unmasked or masked. 
 
-The perl script [no_mask.pl](https://github.com/parthian-sterlet/antinoise/blob/main/run/no_mask.pl) prepares an unmasked version of the reference genome: 
-+ background sequences are extracted from an unmasked reference genome, [no_mask.pl](https://github.com/parthian-sterlet/antinoise/blob/main/run/no_mask.pl), [command_line_no_mask](https://github.com/parthian-sterlet/antinoise/blob/main/run/command_line_no_mask).
+The perl scripts [no_mask1.pl](https://github.com/parthian-sterlet/antinoise/blob/main/run/no_mask1.pl) and [no_mask2.pl](https://github.com/parthian-sterlet/antinoise/blob/main/run/no_mask2.pl) prepare an unmasked genome and extract background sequences from this unmasked genome, [command_line_no_mask1](https://github.com/parthian-sterlet/antinoise/blob/main/run/command_line_no_mask1) and [command_line_no_mask2](https://github.com/parthian-sterlet/antinoise/blob/main/run/command_line_no_mask2).
  
-The perl script [mask.pl](https://github.com/parthian-sterlet/antinoise/blob/main/run/mask.pl)  applies masking for the reference genome:
-+ background sequences are extracted from a masked reference genome, two options are available:
-  + 'Exclusion of blacklisted regions' excludes specific genomic loci from the entire reference genome, the extraction procedure is applied to the remaining genomic loci, [command_line_blacklisted](https://github.com/parthian-sterlet/antinoise/blob/main/run/command_line_blacklisted). 
-  + 'Retention of whitelisted regions' extracts background sequences only from particular given regions, all remaining loci are excluded from the analysis, [command_line_whitelisted](https://github.com/parthian-sterlet/antinoise/blob/main/run/command_line_whitelisted).
+The perl scripts [mask1.pl](https://github.com/parthian-sterlet/antinoise/blob/main/run/mask1.pl) and [mask2.pl](https://github.com/parthian-sterlet/antinoise/blob/main/run/mask2.pl) apply masking for the reference genome and extract background sequences from this masked genome, two options are available:
+  + 'Exclusion of blacklisted regions' excludes specific genomic loci from the entire reference genome, the extraction procedure is applied to the remaining genomic loci, [command_line_blacklisted1](https://github.com/parthian-sterlet/antinoise/blob/main/run/command_line_blacklisted1) and [command_line_blacklisted2](https://github.com/parthian-sterlet/antinoise/blob/main/run/command_line_blacklisted2). 
+  + 'Retention of whitelisted regions' extracts background sequences only from particular given loci, all remaining loci are excluded from the analysis, [command_line_whitelisted1](https://github.com/parthian-sterlet/antinoise/blob/main/run/command_line_whitelisted1) and [command_line_whitelisted2](https://github.com/parthian-sterlet/antinoise/blob/main/run/command_line_whitelisted2).
 
 The web service [AntiNoise](https://denovosea.icgbio.ru/antinoise/) implements the genomic approach of background sequences extraction.
 
@@ -24,7 +22,7 @@ The source code is written in C++ language. To compile exetucables from the sour
 * In Windows system any VC++ package, e.g. [Microsoft Visual Studio Community](https://visualstudio.microsoft.com/vs/community/)
 
 # Repository structure
-Folder [**src**](https://github.com/parthian-sterlet/antinoise/tree/main/src) contains the [major](https://github.com/parthian-sterlet/antinoise/blob/main/src/background_genome_mono.cpp) and eight supporting C++ source code files.  
+Folder [**src**](https://github.com/parthian-sterlet/antinoise/tree/main/src) contains two major and eight supporting C++ source code files.  
 
 Folder [**run**](https://github.com/parthian-sterlet/antinoise/tree/main/run) contains the three perl scripts and four command line examples, implementing the genomic background sequence extraction approach.
 
@@ -35,7 +33,7 @@ Folder [**genomes/sc64**](https://github.com/parthian-sterlet/antinoise/tree/mai
 Folder [**bin**](https://github.com/parthian-sterlet/antinoise/tree/main/bin) includes subfolders [**linux**](https://github.com/parthian-sterlet/antinoise/tree/main/bin/linux) and [**windows**](https://github.com/parthian-sterlet/antinoise/tree/main/bin/windows). They contain binary files compiled for linux/windows platforms from all C++ source files.
 
 ## 1. Genomic background sequence generation approach
-The [major version1](https://github.com/parthian-sterlet/antinoise/blob/main/src/background_genome_mono.cpp)/[major version2](https://github.com/parthian-sterlet/antinoise/blob/main/src/background_genome_md.cpp) program of this tool finds the genomic background sequences for a particular genome (hg38, mm10, tair10, etc.). The background sequences match almost perfectly G/C content (version1) or G/C content and either {CG}, {CG,GC,AT,TA}, {all ten complementary pairs AA/TT, AC/GT, AG/CT, AT, CA/TG, CC/GG, CG, GA/TC, GC, TA} (version2). The background sequences either match exactly the length of DNA sequences from the foreground set, or user defines the same length for all background sequences using a special parameters.
+The major versions [1st](https://github.com/parthian-sterlet/antinoise/blob/main/src/background_genome_mono.cpp) and [2nd](https://github.com/parthian-sterlet/antinoise/blob/main/src/background_genome_md.cpp) find the background sequences for a particular genome (hg38, mm10, tair10, etc.). The background sequences match almost perfectly G/C content (version 1) or G/C content and either {CG}, {CG,GC,AT,TA}, {all ten complementary pairs AA/TT, AC/GT, AG/CT, AT, CA/TG, CC/GG, CG, GA/TC, GC, TA} (version 2). The background sequences either match exactly the length of DNA sequences from the foreground set, or user defines the same length for all background sequences using a special parameters.
 ## 2. Synthetic background sequence generation approach
 The alternative program [mix0.cpp](https://github.com/parthian-sterlet/antinoise/blob/master/src/mix0.cpp) generates synthetic background sequences that exactly match the nucleotide content of the foreground sequences.
 
