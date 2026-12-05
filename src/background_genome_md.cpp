@@ -1147,7 +1147,7 @@ int main(int argc, char* argv[])
 	int big_step1 = 20000, big_step2 = 10*big_step1;// (int)(1 / (double)sucrate_dif_thr);
 	double fr_completed = 0;		
 	int t = 0;
-	while ((attempt < attempt_max && found_backs < nseqb) && (fr_completed < stop_thr || sucrate_dif >= sucrate_dif_thr))
+	while ((attempt < attempt_max && found_backs < nseqb) && (fr_completed < stop_thr && sucrate_dif >= sucrate_dif_thr))
 	{
 		/*if (t >= nseq || sort[t].hei > height)
 		{
