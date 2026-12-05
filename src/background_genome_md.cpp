@@ -54,7 +54,7 @@ void DelChar(char* str, char c)
 	}
 	str[size] = '\0';
 }
-int CheckStr(char* file, char* d, int n, int print, int& bad)
+int CheckStr(char* file, char* d, int n, int& bad)
 {
 	int i, len, ret, di;
 	len = (int)strlen(d);
@@ -115,7 +115,7 @@ void EvalSeq(char* file, int& nseq, int olen, int len_max, int& bad_seq)
 		{
 			int lenx = (int)strlen(d);
 			int bad = 0;
-			int check = CheckStr(file, d, n, 1, bad);
+			int check = CheckStr(file, d, n, bad);
 			lenx -= bad;
 			if ((lenx <len_max && lenx >= olen) && check == 1)nseq++;
 			else bad_seq++;
@@ -177,7 +177,7 @@ void EvalLen(char* file, int* len, int* bad, int olen, int len_max)
 		{
 			int lenx = (int)strlen(d);
 			int bad1 = 0;
-			int check = CheckStr(file, d, n, 0, bad1);
+			int check = CheckStr(file, d, n, bad1);
 			lenx -= bad1;
 			if ((lenx < len_max && lenx >= olen) && check == 1)
 			{
@@ -253,7 +253,7 @@ int ComplStr(char* d)
 	return 1;
 }
 
-void ReadSeq(char* file, int nseq, int* len, char*** peak_real, int olen, int len_max)
+void ReadSeq(char* file, int* len, char*** peak_real, int olen, int len_max)
 {
 	char l[SEQLEN], d[2][SEQLEN], head[400];
 	int fl = 0, j;
@@ -275,7 +275,7 @@ void ReadSeq(char* file, int nseq, int* len, char*** peak_real, int olen, int le
 		{
 			int lenx = (int)strlen(d[0]);
 			int bad = 0;
-			int check = CheckStr(file, d[0], n, 0, bad);
+			int check = CheckStr(file, d[0], n,bad);
 			lenx -= bad;
 			nn++;
 			if ((lenx < len_max && lenx >= olen) && check == 1)
@@ -437,7 +437,7 @@ void MinusStr1(int size, int j, int j0, double buf, double b[SPACESIZE][SPACESIZ
 		b[j][k] -= buf * b[j0][k];
 	}
 }
-void MinusStr2(int size, int j, int j0, double buf, double b[SPACESIZE][SPACESIZE])
+void MinusStr2(int j, int j0, double buf, double b[SPACESIZE][SPACESIZE])
 {
 	int k;
 	b[j][j0] = 0;
@@ -456,7 +456,7 @@ void MinusStr(int size, int j, int j0, double buf, double b[SPACESIZE][SPACESIZE
 		b[j][k] -= buf * b[j0][k];
 	}
 }
-int BackMat(int size, FILE* out)
+int BackMat(int size)
 {
 	int i, j;
 	double buf, b[SPACESIZE][SPACESIZE];
@@ -483,7 +483,7 @@ int BackMat(int size, FILE* out)
 			MinusStr(size, i, j, buf, b);
 			if (fabs(buf) < 1e-035)
 			{
-				fprintf(out, "\n1back %g(%d,%d) bij%g(%d,%d)\t", uw[i][j], i, j, b[i][j], i, j);
+				printf("\n1back %g(%d,%d) bij%g(%d,%d)\t", uw[i][j], i, j, b[i][j], i, j);
 				//fprintf(out,"%g(%d)\n",uw[j][j],j);
 				return -1;
 				//
@@ -497,11 +497,11 @@ int BackMat(int size, FILE* out)
 		{
 			if (uw[i][j] == 0)continue;
 			buf = uw[i][j] / uw[j][j];
-			MinusStr2(size, i, j, buf, uw);
+			MinusStr2(i, j, buf, uw);
 			MinusStr(size, i, j, buf, b);
 			if (fabs(buf) < 1e-035)
 			{
-				fprintf(out, "\n2back %g(%d,%d) bij%g(%d,%d)\t", uw[i][j], i, j, b[i][j], i, j);
+				printf("\n2back %g(%d,%d) bij%g(%d,%d)\t", uw[i][j], i, j, b[i][j], i, j);
 				//fprintf(out,"%g(%d)\n",uw[j][j],j);
 				//
 				return -1;
@@ -514,7 +514,7 @@ int BackMat(int size, FILE* out)
 		buf = uw[i][i];
 		if (fabs(buf) < 1e-030)
 		{
-			fprintf(out, "\nback3 %g %d\t", uw[i][i], i);
+			printf("\nback3 %g %d\t", uw[i][i], i);
 			return -1;
 		}
 		for (j = 0; j < size; j++)
@@ -883,8 +883,7 @@ int main(int argc, char* argv[])
 	len = new int[nseq];
 	if (len == NULL) { puts("Out of memory..."); exit(1); }
 	bad = new int[nseq];
-	if (bad == NULL) { puts("Out of memory..."); exit(1); }
-	int dnseq = 0;
+	if (bad == NULL) { puts("Out of memory..."); exit(1); }	
 	EvalLen(filei, len, bad, olen, len_peak_max);
 	//	int *hei;
 	//	hei = new int[nseq];
@@ -901,7 +900,7 @@ int main(int argc, char* argv[])
 			if (peak_real[i][j] == NULL) { puts("Out of memory..."); exit(1); }
 		}
 	}
-	ReadSeq(filei, nseq, len, peak_real, win_gomol, len_peak_max);	
+	ReadSeq(filei, len, peak_real, win_gomol, len_peak_max);	
 	{
 		FILE* out_log;
 		if ((out_log = fopen(file_log, "at")) == NULL)
@@ -1074,7 +1073,7 @@ int main(int argc, char* argv[])
 	{
 		for (i = 0; i < space_size; i++)uw[k][i] = uw_up[k][i];
 	}
-	if (BackMat(space_size, out_log) == -1)
+	if (BackMat(space_size) == -1)
 	{
 		printf("BackMat Error %s\n", filei);		
 		return -1;
@@ -1137,7 +1136,7 @@ int main(int argc, char* argv[])
 	seqm sortb;
 	int attempt = 0;
 	int cycle = 1;	
-	int nseqb = height * nseq, nseqb1 = nseqb -1;
+	int nseqb = height * nseq;
 	int attempt_max = nseq * 5000;
 	int found_backs_pre = 0;
 	int attempt_pre = 0;
@@ -1182,14 +1181,14 @@ int main(int argc, char* argv[])
 		rr = rand();
 		int rb = rr % z_len;
 		rb *= rand_max_win_linux;
-		int rest_space = sizelo1[chr_z] - rb;
+		//int rest_space = sizelo1[chr_z] - rb;
 		rr = rand();
 		rb += rr % rand_max_win_linux;
 		//printf("Pos %d\n", rb);
 		fseek(in_seq[chr_z], (long)(rb), SEEK_SET);
 		//char alfavit4[] = "ATGCatgc";
 		int len_cur = sort[t].len + 1;		
-		int check = 0;
+	//	int check = 0;
 		if(fgets(d, len_cur, in_seq[chr_z]) != NULL)
 		{
 			d1[sort[t].len] = '\0';
@@ -1296,10 +1295,10 @@ int main(int argc, char* argv[])
 					{
 						sort[ibest].hei++;
 						found_backs++;
-						if (found_backs == nseqb)
+						/*if (found_backs == nseqb)
 						{
 							int yy = 0;
-						}
+						}*/
 						sortb.rm = rmj_min;
 						fprintf(out_fas, ">peak_%d_seq_%d\tchr%s\t%d\t%d\tRM_%f\n", ibest, sort[ibest].hei, name_chr[chr_z], rb, rb + sort[t].len, sortb.rm);
 						fprintf(out_fas, "%s\n", d);
@@ -1498,7 +1497,6 @@ int main(int argc, char* argv[])
 	for (i = 0; i < n_chr; i++)fclose(in_seq[i]);
 	fclose(out_fas);
 	fclose(out_bed);	
-	int success = 0, no_success = 0;
 	if ((outm = fopen(fileosta_mo, "wt")) == NULL)
 	{
 		printf("Input file %s can't be opened!", fileosta_mo);
@@ -1530,7 +1528,7 @@ int main(int argc, char* argv[])
 			break;
 		}
 	}
-	int ista_d = 0, iend_d = NBIN - 1;
+	/*int ista_d = 0, iend_d = NBIN - 1;
 	for (i = 0; i < NBIN; i++)
 	{
 		int rest = (i + 1) % dbin;
@@ -1560,7 +1558,7 @@ int main(int argc, char* argv[])
 			}
 		}
 		if (gom == 1)break;
-	}
+	}*/
 
 	// di  0aa/tt 1ac/gt 2ag/ct 3at 4ca/tg 5cc/gg 6cg 7ga/tc 8gc 9ta
 	char dinu[TEN][6] = { "AA/TT","AC/GT","AG/CT","AT","CA/TG","CC/GG","CG","GA/TC","GC","TA"};
