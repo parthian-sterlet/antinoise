@@ -1134,7 +1134,7 @@ int main(int argc, char* argv[])
 	int found_backs_pre = 0;	
 	int attempt = 0;
 	int attempt_pre = 0;
-	int attempt_max = nseq * 5000;
+	int attempt_max = nseq * 20000;
 	int gomol = 0;
 	int cycle = 1;	
 	int nseqb = height * nseq;		
