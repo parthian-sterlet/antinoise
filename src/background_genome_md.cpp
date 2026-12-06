@@ -252,7 +252,6 @@ int ComplStr(char* d)
 	}
 	return 1;
 }
-
 void ReadSeq(char* file, int* len, char*** peak_real, int olen, int len_max)
 {
 	char l[SEQLEN], d[2][SEQLEN], head[400];
@@ -567,7 +566,7 @@ int BackMat(int size)
 int main(int argc, char* argv[])
 {
 	int i, j, k;
-	char d[SEQLEN], d1[SEQLEN], filesta[10], fileend[10], genome[10], filefasext[10], filebedext[10];
+	char d[SEQLEN], filesta[10], fileend[10], genome[10], filefasext[10], filebedext[10];
 	char filei[500], fileofas[500], fileobed[500], fileosta_mo[500], fileosta_di[500], file_log[500], filechr[NCHR][500], path_fasta[500], message[300];
 	FILE* out_fas, * out_bed, * in_seq[NCHR], * outm, * outd;
 	if (argc != 12)
@@ -855,6 +854,7 @@ int main(int argc, char* argv[])
 	for (i = 0; i < n_chr; i++)sizelo2[i] = sizelo1[i] / rand_max_win_linux;
 	int win_gomol = 50;//to compare homology and min peak length	
 	srand((unsigned)time(NULL));
+	//srand(100);//correction
 	{
 		FILE* out_log;
 		if ((out_log = fopen(file_log, "wt")) == NULL)
@@ -948,8 +948,7 @@ int main(int argc, char* argv[])
 			int len_acgt = mat + mcg;
 			if (len_acgt < len_min)len_min = len_acgt;
 			if (len_acgt > len_max)len_max = len_acgt;
-			if (len_back > 0)sort[i].len = len_back;
-			else sort[i].len = len_acgt;			
+			sort[i].len = len_acgt;			
 			sort[i].hei = 0;
 			GetSost(peak_real[0][i], 2, 16, dic);
 			double mocf[2];
@@ -1084,8 +1083,7 @@ int main(int argc, char* argv[])
 	}
 	double* rmp;
 	rmp = new double[nseq];
-	if (rmp == NULL) { printf("Not  enough memory!"); return -1; }	
-	double avr_up = 0, std_up = 0, thr_md_up, thr_md_up_prev;
+	if (rmp == NULL) { printf("Not  enough memory!"); return -1; }		
 	for (i = 0; i < nseq; i++)
 	{
 		sort[i].rm = 0;
@@ -1101,6 +1099,7 @@ int main(int argc, char* argv[])
 		//	printf("%d\t%d\t%d\t%d\t%f\t%f\t%f\t%g\t%f\n", i + 1, gene[i].gen_type,gene[i].num, gene[i].type, gene[i].rm_up, gene[i].rm_do, gene[i].rm2, gene[i].padj, gene[i].log2fc);
 	}
 	qsort(rmp, nseq, sizeof(double), compare_qq);
+	double avr_up = 0, std_up = 0;
 	for (i = 0; i < nseq; i++)
 	{
 		avr_up += sort[i].rm;
@@ -1109,8 +1108,7 @@ int main(int argc, char* argv[])
 	avr_up /= nseq;
 	std_up = (std_up - nseq * avr_up * avr_up) / (nseq - 1);
 	std_up = sqrt(std_up);
-	//thr_md_up = avr_up + z_sco_thr0 * std_up;
-	//if (thr_md_up <= 0)
+	double thr_md_up, thr_md_up_prev;
 	double rank_fraction = 0.005;
 	int sco_thr_prev = int(rank_fraction * nseq);
 	int dsco_thr_prev = sco_thr_prev;
@@ -1131,21 +1129,21 @@ int main(int argc, char* argv[])
 		printf("Input file %s can't be opened!", fileobed);
 		exit(1);
 	}
+	memset(message, '\0', sizeof(message));
 	int found_backs = 0;		
-	int gomol = 0;
-	seqm sortb;
+	int found_backs_pre = 0;	
 	int attempt = 0;
-	int cycle = 1;	
-	int nseqb = height * nseq;
-	int attempt_max = nseq * 5000;
-	int found_backs_pre = 0;
 	int attempt_pre = 0;
-	double sucrate_dif_thr = 5E-6;// 1/100000 
-	int nseq_thr = (int)(0.95 * nseq) - 1;
-	double sucrate_dif = 1;
-	int big_step1 = 20000, big_step2 = 10*big_step1;// (int)(1 / (double)sucrate_dif_thr);
-	double fr_completed = 0;		
-	int t = 0;
+	int attempt_max = nseq * 5000;
+	int gomol = 0;
+	int cycle = 1;	
+	int nseqb = height * nseq;		
+	int nseq_thr = (int)(0.95 * nseq) - 1;// move up to 95% percentile
+	int big_step1 = 20000, big_step2 = 10 * big_step1;// (int)(1 / (double)sucrate_dif_thr);
+	double sucrate_dif_thr = 1 / (double)big_step2;// 1/200000 
+	double sucrate_dif = 1;// differential of success rate per big step2	
+	double fr_completed = 0;		//fraction of completed sequences with required height
+	int t = 0;// index of input sequences
 	while ((attempt < attempt_max && found_backs < nseqb) && (fr_completed < stop_thr && sucrate_dif >= sucrate_dif_thr))
 	{
 		/*if (t >= nseq || sort[t].hei > height)
@@ -1180,29 +1178,27 @@ int main(int argc, char* argv[])
 		int z_len = sizelo2[chr_z];
 		rr = rand();
 		int rb = rr % z_len;
-		rb *= rand_max_win_linux;
-		//int rest_space = sizelo1[chr_z] - rb;
+		rb *= rand_max_win_linux;		
 		rr = rand();
 		rb += rr % rand_max_win_linux;
 		//printf("Pos %d\n", rb);
-		fseek(in_seq[chr_z], (long)(rb), SEEK_SET);
-		//char alfavit4[] = "ATGCatgc";
-		int len_cur = sort[t].len + 1;		
-	//	int check = 0;
-		if(fgets(d, len_cur, in_seq[chr_z]) != NULL)
+		fseek(in_seq[chr_z], (long)(rb), SEEK_SET);				
+		int seqb_len;
+		if (len_back > 0)seqb_len = len_back;
+		else seqb_len = sort[t].len;
+		if(fgets(d, seqb_len + 1, in_seq[chr_z]) != NULL)
 		{
-			d1[sort[t].len] = '\0';
-			if (strchr(d, 'N') == NULL && strchr(d, 'n') == NULL)
+			TransStrBack(d);
+			d[seqb_len] = '\0';
+			if (strchr(d, 'N') == NULL)
 			{					
-				attempt++;
-				TransStrBack(d);
+				attempt++;				
+				//if (attempt > 800)printf("Thr %f\n", thr_md_up);//correction
 				int moc[4], dic[16];
 				GetSost(d, 1, 4, moc);
 				int mat = moc[0] + moc[3];
 				int mcg = moc[1] + moc[2];
 				int len_acgt = mat + mcg;
-				if (len_back > 0)sortb.len = len_back;
-				else sortb.len = len_acgt;
 				vec_x[space_size1] = (double)mcg / len_acgt;
 				GetSost(d, 2, 16, dic);
 				double mocf[2];
@@ -1239,11 +1235,19 @@ int main(int argc, char* argv[])
 						vec_x[2] = (double)dic[8] / len_acgt1 / dexp[2];
 						vec_x[3] = (double)dic[9] / len_acgt1 / dexp[0];
 					}
-				}
-				double thr_here = thr_md_up;
+				}				
+				/*if (attempt > 800)//correction
+				{
+					printf("VecP0\t");
+					for (i = 0; i < space_size; i++)printf("%f", vec_up[0][i]);
+					printf("\n");
+					printf("VecX\t");
+					for (i = 0; i < space_size; i++)printf("%f", vec_x[i]);
+					printf("\n");
+				}*/
 				int ibest = -1;
 				int ib_cou = 0;
-				double rmj_min = thr_here;						
+				double rmj_min = thr_md_up;
 				for (i = 0; i < nseq; i++)
 				{
 					if (sort[i].hei == height)continue;
@@ -1261,26 +1265,26 @@ int main(int argc, char* argv[])
 						ibest = i;
 						rmj_min = rm_j;
 						ib_cou++;
-						//	printf("%d\t%d\t%f\n", i, ib_cou, sortb.rm);
+						//if(attempt > 800)printf("%d\t%d\t%f\n", i, ib_cou, rmj_min);//correction
 					}
 				}
+				/*if (attempt > 800)//correction
+				{					
+					printf("Ibest %d Ib_cou %d RMJmin %f\n",ibest,ib_cou,rmj_min);
+				}
+				if (attempt > 900)exit(1);*/
 				if (ib_cou > 0)
 				{
 					int gom = 0;
+					int win_gomol2 = win_gomol / 2;
 					for (i = 0; i < nseq; i++)
 					{
-						int len_dif = len[i] - (len[i] / win_gomol) * win_gomol;
-						int dshift = 0;
-						if (len_dif > 0)dshift = rand() % len_dif;
 						int jmax = len[i] - win_gomol + 1;
-						char dh[100];//100 > win_gomol
 						for (k = 0; k < 2; k++)
 						{
-							for (j = dshift; j < jmax; j += win_gomol)
+							for (j = 0; j < jmax; j += win_gomol2)
 							{
-								strncpy(d1, &d[j], win_gomol);
-								dh[win_gomol] = '\0';
-								if (strstr(peak_real[k][i], dh) != NULL)
+								if (strncmp(d, &peak_real[k][i][j], win_gomol) == 0)
 								{
 									gom = 1;
 									break;
@@ -1290,19 +1294,22 @@ int main(int argc, char* argv[])
 						}
 						if (gom == 1)break;
 					}
-					if (gom == 1)gomol++;
+					if (gom == 1)
+					{
+						gomol++;
+					}
 					else
 					{
 						sort[ibest].hei++;
 						found_backs++;
+					//	if(attempt > 800)printf("Found %d\tAttempt %d\tpeak_%d_seq_%d chr%s %d %d RM_%f\n", found_backs, attempt, ibest, sort[ibest].hei, name_chr[chr_z], rb, rb + seqb_len, rmj_min);//correction
 						/*if (found_backs == nseqb)
 						{
 							int yy = 0;
-						}*/
-						sortb.rm = rmj_min;
-						fprintf(out_fas, ">peak_%d_seq_%d\tchr%s\t%d\t%d\tRM_%f\n", ibest, sort[ibest].hei, name_chr[chr_z], rb, rb + sort[t].len, sortb.rm);
+						}*/						
+						fprintf(out_fas, ">peak_%d_seq_%d\tchr%s\t%d\t%d\tRM_%f\n", ibest, sort[ibest].hei, name_chr[chr_z], rb, rb + seqb_len, rmj_min);
 						fprintf(out_fas, "%s\n", d);
-						fprintf(out_bed, "chr%s\t%d\t%d\n", name_chr[chr_z], rb, rb + sort[t].len);
+						fprintf(out_bed, "chr%s\t%d\t%d\n", name_chr[chr_z], rb, rb + seqb_len);
 						{
 							double valx = vec_x[space_size1];
 							if (valx == 0)
@@ -1375,7 +1382,6 @@ int main(int argc, char* argv[])
 						if (found_backs == nseqb)
 						{
 							sprintf(message, "All %d sequences are found", found_backs);
-							break;
 						}
 					}
 				}
@@ -1416,7 +1422,7 @@ int main(int argc, char* argv[])
 							}
 						}
 					}
-					if (sco_thr_redone1 >= nseq_thr)sco_thr_redone1 = nseq_thr;
+					if (sco_thr_redone1 > nseq_thr)sco_thr_redone1 = nseq_thr;
 					thr_md_up = (thr_md_up + rmp[sco_thr_redone1]) / 2;
 					int sco_thr_redone = sco_thr_prev;
 					for (i = 1; i < nseq; i++)
@@ -1427,7 +1433,7 @@ int main(int argc, char* argv[])
 							break;
 						}
 					}
-					printf("Attempt %d\t Found %d\tT S(Pr,Cu) %g,%g\t%d,%d\t", attempt, found_backs, thr_md_up_prev, thr_md_up, sco_thr_prev, sco_thr_redone);
+					printf("Attempt %d\t Found %d\tT S(Pr,Cu) %.6f,%.6f\t%d,%d\t%d\t", attempt, found_backs, thr_md_up_prev, thr_md_up, sco_thr_prev, sco_thr_redone,gomol);
 					printf("Occupied01.. %% ");
 					for (i = 0; i < height + 1; i++)
 					{
