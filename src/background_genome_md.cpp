@@ -627,6 +627,7 @@ int main(int argc, char* argv[])
 	}
 	fclose(out_log);
 	int genome_rec = 0;
+	int vertabrata = 0;
 	if (strcmp(genome, "at10") == 0)
 	{
 		genome_rec = 1;
@@ -641,6 +642,7 @@ int main(int argc, char* argv[])
 	{
 		if (strcmp(genome, "hg38") == 0)
 		{
+			vertabrata = 1;
 			genome_rec = 1;
 			n_chr = n_chr_hg;
 			for (i = 0; i < n_chr; i++)
@@ -653,6 +655,7 @@ int main(int argc, char* argv[])
 		{
 			if (strncmp(genome, "mm", 2) == 0)
 			{
+				vertabrata = 1;
 				if (strcmp(genome, "mm10") == 0)
 				{
 					genome_rec = 1;
@@ -678,6 +681,7 @@ int main(int argc, char* argv[])
 			{
 				if (strncmp(genome, "rn", 2) == 0)
 				{
+					vertabrata = 1;
 					if (strcmp(genome, "rn6") == 0)
 					{
 						genome_rec = 1;
@@ -1109,9 +1113,19 @@ int main(int argc, char* argv[])
 	std_up = (std_up - nseq * avr_up * avr_up) / (nseq - 1);
 	std_up = sqrt(std_up);
 	double thr_md_up, thr_md_up_prev;
-	double rank_fraction = 0.005;
-	int sco_thr_prev = int(rank_fraction * nseq);
-	int dsco_thr_prev = sco_thr_prev;
+	int sco_thr_prev = 0, dsco_thr_prev = 1;
+	double rank_fraction = 0.001;
+	if (vertabrata == 1)
+	{
+		rank_fraction = 0.005;// due to CpG islandes vertabrates are more heterogeneous
+		sco_thr_prev = int(rank_fraction * nseq);
+		dsco_thr_prev = sco_thr_prev;
+	}
+	else 
+	{		
+		sco_thr_prev = 0;
+		dsco_thr_prev = 1;
+	} 	
 	thr_md_up = thr_md_up_prev = rmp[sco_thr_prev];
 	
 	if (len_back > 0 && len_min > len_back)
@@ -1154,11 +1168,11 @@ int main(int argc, char* argv[])
 		{				
 			if (fr_completed > stop_thr)
 			{
-				sprintf(message,"Fraction %f is reached, thr stop %f came\n", fr_completed, stop_thr);
+				sprintf(message,"Fraction %f is reached, thr stop %f came", fr_completed, stop_thr);
 			}
 			if (sucrate_dif < sucrate_dif_thr)
 			{
-				sprintf(message, "SucRateDif %f is reached, SucRate thr %f came\n", sucrate_dif, sucrate_dif_thr);
+				sprintf(message, "SucRateDif %f is reached, SucRate thr %f came", sucrate_dif, sucrate_dif_thr);
 			}
 			break;
 		}*/			
@@ -1433,7 +1447,7 @@ int main(int argc, char* argv[])
 							break;
 						}
 					}
-					printf("Attempt %d\t Found %d\tT S(Pr,Cu) %.6f,%.6f\t%d,%d\t%d\t", attempt, found_backs, thr_md_up_prev, thr_md_up, sco_thr_prev, sco_thr_redone,gomol);
+					printf("Attempt %d\t Found %d\tT S(Pr,Cu) %.6f,%.6f\t%d,%d\tHom %d\t", attempt, found_backs, thr_md_up_prev, thr_md_up, sco_thr_prev, sco_thr_redone,gomol);
 					printf("Occupied01.. %% ");
 					for (i = 0; i < height + 1; i++)
 					{
@@ -1453,7 +1467,7 @@ int main(int argc, char* argv[])
 						attempt_pre = attempt;
 						if (sucrate_dif < sucrate_dif_thr)
 						{
-							sprintf(message, "Success Rate %f is reached, Success Rate threshold %f came\n", sucrate_dif, sucrate_dif_thr);
+							sprintf(message, "Success Rate %f is reached, Success Rate threshold %f came", sucrate_dif, sucrate_dif_thr);
 							/*
 							if (sucrate_dif < sucrate_dif_thr)
 							{
@@ -1468,7 +1482,7 @@ int main(int argc, char* argv[])
 							{
 								printf("Fraction %f is reached, thr stop %f came\n", fr_completed, stop_thr);
 							}*/
-						sprintf(message, "Fraction %f is reached, stop point %f came\n", fr_completed, stop_thr);						
+						sprintf(message, "Fraction %f is reached, stop point %f came", fr_completed, stop_thr);						
 					}
 				}
 				if (attempt >= attempt_max)
