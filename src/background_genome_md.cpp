@@ -1137,7 +1137,7 @@ int main(int argc, char* argv[])
 	int cycle = 1;	
 	int nseqb = height * nseq;		
 	int nseq_thr = (int)(0.95 * nseq) - 1;// move up to 95% percentile
-	int big_step1 = 20000, big_step2 = 20 * big_step1;// (int)(1 / (double)sucrate_dif_thr);
+	int big_step1 = 25000, big_step2 = 20 * big_step1;// (int)(1 / (double)sucrate_dif_thr);
 	double sucrate_dif_thr = 1 / (double)big_step2;// 1/200000 
 	double sucrate_dif = 1;// differential of success rate per big step2	
 	double fr_completed = 0;		//fraction of completed sequences with required height
@@ -1412,14 +1412,24 @@ int main(int argc, char* argv[])
 							{
 								if (dfound_backs >= 5)
 								{
-									sco_thr_redone1 += 10 * dsco_thr_prev;
+									sco_thr_redone1 += 6 * dsco_thr_prev;
 								}
 								else
 								{
 									if (dfound_backs >= 2)
 									{
-										if (dfound_backs >= 1)sco_thr_redone1 += 15 * dsco_thr_prev;
-										else sco_thr_redone1 += 20 * dsco_thr_prev;
+										sco_thr_redone1 += 10 * dsco_thr_prev;										
+									}
+									else
+									{
+										if (dfound_backs >= 1)
+										{
+											sco_thr_redone1 += 15 * dsco_thr_prev;
+										}
+										else
+										{
+											sco_thr_redone1 += 20 * dsco_thr_prev;
+										}
 									}
 								}
 							}
