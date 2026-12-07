@@ -626,8 +626,7 @@ int main(int argc, char* argv[])
 		exit(1);
 	}
 	fclose(out_log);
-	int genome_rec = 0;
-	int vertabrata = 0;
+	int genome_rec = 0;	
 	if (strcmp(genome, "at10") == 0)
 	{
 		genome_rec = 1;
@@ -641,8 +640,7 @@ int main(int argc, char* argv[])
 	else
 	{
 		if (strcmp(genome, "hg38") == 0)
-		{
-			vertabrata = 1;
+		{			
 			genome_rec = 1;
 			n_chr = n_chr_hg;
 			for (i = 0; i < n_chr; i++)
@@ -654,8 +652,7 @@ int main(int argc, char* argv[])
 		else
 		{
 			if (strncmp(genome, "mm", 2) == 0)
-			{
-				vertabrata = 1;
+			{				
 				if (strcmp(genome, "mm10") == 0)
 				{
 					genome_rec = 1;
@@ -680,8 +677,7 @@ int main(int argc, char* argv[])
 			else
 			{
 				if (strncmp(genome, "rn", 2) == 0)
-				{
-					vertabrata = 1;
+				{					
 					if (strcmp(genome, "rn6") == 0)
 					{
 						genome_rec = 1;
@@ -1113,21 +1109,9 @@ int main(int argc, char* argv[])
 	std_up = (std_up - nseq * avr_up * avr_up) / (nseq - 1);
 	std_up = sqrt(std_up);
 	double thr_md_up, thr_md_up_prev;
-	int sco_thr_prev = 0, dsco_thr_prev = 1;
-	double rank_fraction = 0.001;
-	if (vertabrata == 1)
-	{
-		rank_fraction = 0.005;// due to CpG islandes vertabrates are more heterogeneous
-		sco_thr_prev = int(rank_fraction * nseq);
-		dsco_thr_prev = sco_thr_prev;
-	}
-	else 
-	{		
-		sco_thr_prev = 0;
-		dsco_thr_prev = 1;
-	} 	
-	thr_md_up = thr_md_up_prev = rmp[sco_thr_prev];
-	
+	int sco_thr_prev = 0, dsco_thr_prev = (int)(0.001 *nseq);				
+	if (dsco_thr_prev < 1)dsco_thr_prev = 1;
+	thr_md_up = thr_md_up_prev = rmp[sco_thr_prev];	
 	if (len_back > 0 && len_min > len_back)
 	{
 		printf("Background sequences cannot be found since their required length %d exceeds the minimal length %d of foreground sequences!\n", len_back, len_min);
@@ -1153,7 +1137,7 @@ int main(int argc, char* argv[])
 	int cycle = 1;	
 	int nseqb = height * nseq;		
 	int nseq_thr = (int)(0.95 * nseq) - 1;// move up to 95% percentile
-	int big_step1 = 20000, big_step2 = 10 * big_step1;// (int)(1 / (double)sucrate_dif_thr);
+	int big_step1 = 20000, big_step2 = 20 * big_step1;// (int)(1 / (double)sucrate_dif_thr);
 	double sucrate_dif_thr = 1 / (double)big_step2;// 1/200000 
 	double sucrate_dif = 1;// differential of success rate per big step2	
 	double fr_completed = 0;		//fraction of completed sequences with required height
@@ -1410,28 +1394,33 @@ int main(int argc, char* argv[])
 					int sco_thr_redone1 = sco_thr_prev;
 					if (dfound_backs >= 100)
 					{
-						sco_thr_redone1++;
+						sco_thr_redone1 += dsco_thr_prev;
 					}
 					else
 					{
-						if (dfound_backs >= 50)sco_thr_redone1 += 2;
+						if (dfound_backs >= 50)
+						{
+							sco_thr_redone1 += 2 * dsco_thr_prev;
+						}
 						else
 						{
 							if (dfound_backs >= 10)
 							{
-								sco_thr_redone1 += dsco_thr_prev;
+								sco_thr_redone1 += 3 * dsco_thr_prev;
 							}
 							else
 							{
-								if (dfound_backs >= 1)
+								if (dfound_backs >= 5)
 								{
-									if (fr_completed > 0.95)sco_thr_redone1 += 5 * dsco_thr_prev;
-									else sco_thr_redone1 += 2 * dsco_thr_prev;
+									sco_thr_redone1 += 10 * dsco_thr_prev;
 								}
 								else
 								{
-									if (fr_completed > 0.95)sco_thr_redone1 += 10 * dsco_thr_prev;
-									else sco_thr_redone1 += 4 * dsco_thr_prev;
+									if (dfound_backs >= 2)
+									{
+										if (dfound_backs >= 1)sco_thr_redone1 += 15 * dsco_thr_prev;
+										else sco_thr_redone1 += 20 * dsco_thr_prev;
+									}
 								}
 							}
 						}
@@ -1447,22 +1436,22 @@ int main(int argc, char* argv[])
 							break;
 						}
 					}
-					printf("Attempt %d\t Found %d\tT S(Pr,Cu) %.6f,%.6f\t%d,%d\tHom %d\t", attempt, found_backs, thr_md_up_prev, thr_md_up, sco_thr_prev, sco_thr_redone,gomol);
+					fr_completed = (double)found_backs / nseqb;					
+					printf("Attempt %d\t Found %d\tT S(Pr,Cu) %.6f,%.6f\t%d,%d\tHom %d\t", attempt, found_backs, thr_md_up_prev, thr_md_up, sco_thr_prev, sco_thr_redone, gomol);
 					printf("Occupied01.. %% ");
+					thr_md_up_prev = thr_md_up;
+					sco_thr_prev = sco_thr_redone;
 					for (i = 0; i < height + 1; i++)
 					{
 						printf("%.2f", 100 * (double)zero_peaks[i] / nseq);
 						if (i != height)printf(",");
 					}
-					fr_completed = (double)found_backs / nseqb;
-					printf("\tCompleted %% %.2f\tCyc%d", 100 * fr_completed, cycle);//Homol %d\t  gomol,
-					thr_md_up_prev = thr_md_up;
-					sco_thr_prev = sco_thr_redone;
+					printf("\tCompleted %% %.2f\tCyc%d", 100 * fr_completed, cycle);//Homol %d\t  gomol,	
 					if (attempt % big_step2 == 0)
-					{
+					{										
 						double sucrate = (double)found_backs / attempt;
 						sucrate_dif = (double)(dfound_backs) / (attempt - attempt_pre);
-						printf("\tBigCyc %d found,%d attempts\tSucRate(Abs,100Dif) %% %.2f,%.2f", found_backs - found_backs_pre, big_step2, 100 * sucrate, 10000 * sucrate_dif);
+						printf("\tBigCyc %d found,%d attempts\tSucRate(Abs,100Dif) %% %.2f,%.2f", found_backs - found_backs_pre, big_step2, 100 * sucrate, 10000 * sucrate_dif);						
 						found_backs_pre = found_backs;
 						attempt_pre = attempt;
 						if (sucrate_dif < sucrate_dif_thr)
@@ -1474,7 +1463,7 @@ int main(int argc, char* argv[])
 								printf("SucRateDif %f is reached, SucRate thr %f came\n", sucrate_dif, sucrate_dif_thr);
 							}*/							
 						}
-					}
+					}					
 					printf("\n");
 					if (fr_completed >= stop_thr)
 					{
