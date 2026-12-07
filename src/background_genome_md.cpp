@@ -24,7 +24,6 @@ int compare_qq(const void* X1, const void* X2)
 	if (X < 0)return -1;
 	return 0;
 }
-
 struct seqm {
 	int len;//length	
 	int hei;
@@ -568,13 +567,15 @@ int main(int argc, char* argv[])
 	int i, j, k;
 	char d[SEQLEN], filesta[10], fileend[10], genome[10], filefasext[10], filebedext[10];
 	char filei[500], fileofas[500], fileobed[500], fileosta_mo[500], fileosta_di[500], file_log[500], filechr[NCHR][500], path_fasta[500], message[300];
-	FILE* out_fas, * out_bed, * in_seq[NCHR], * outm, * outd;
+	FILE *out_fas, *out_bed, *in_seq[NCHR], *outm, *outd, *out_log;
 	if (argc != 12)
 	{
 		puts("Sintax: 1 path_genome 2file in_fa, 3file out_fa 4int height 5char genome (hg38 mm10 rn6 zf11 dm6 ce235 sc64 sch294 at10 gm21 zm73 mp61) 6double  stop_fraction");
 		puts("7#dinucleotide types {1CG 4AT,TA,CG,GC 10All10} 8int sequence_length (the same OR (>0 && <3000) 9,10file_out (mono-, di-) x (forground_vs_background, statistics) 11file_out log");
 		exit(1);
 	}
+	//for (i = 1; i < argc; i++)printf("%d\t%s\n", i,argv[i]);
+
 	strcpy(filesta, "chr");
 	strcpy(fileend, ".plain");
 	strcpy(filebedext, ".bed");
@@ -596,7 +597,15 @@ int main(int argc, char* argv[])
 	strcpy(fileosta_mo, argv[9]);//out_file sta success rate
 	strcpy(fileosta_di, argv[10]);//out_file sta success rate
 	strcpy(file_log, argv[11]);//out_file sta dinucl content	
-
+	{
+		out_log = fopen(file_log, "wt");
+		if (out_log == NULL)
+		{
+			printf("Error: Input file %s can't be opened!\n", file_log);
+			exit(1);
+		}
+		fclose(out_log);
+	}
 	int space_size = 1 + ndity, space_size1 = ndity;
 	{
 		int allowv[3] = { 1,4,10 };
@@ -613,19 +622,12 @@ int main(int argc, char* argv[])
 			printf("Wrong number of dinucleotide types %d, only 1, 4 and 10 are allowed for {CG}, {AT,TA,CG,GC} and All 10 dinicleotidr complementary pairs\n", ndity);
 			exit(1);
 		}
-	}
+	}	
 	if (height > 1000 || height <= 0)
 	{
 		printf("Maximal number of background sequences per one foreground sequence: %d is wrong or too large!\n", height);
 		exit(1);
-	}
-	FILE* out_log;
-	if ((out_log = fopen(file_log, "wt")) == NULL)
-	{
-		fprintf(out_log, "Input file %s can't be opened!\n", file_log);
-		exit(1);
-	}
-	fclose(out_log);
+	}		
 	int genome_rec = 0;	
 	if (strcmp(genome, "at10") == 0)
 	{
@@ -844,7 +846,7 @@ int main(int argc, char* argv[])
 				}
 			}
 		}
-	}
+	}	
 	if (genome_rec == 0)
 	{
 		printf("Genome %s is not recognized\n", genome);
@@ -854,16 +856,6 @@ int main(int argc, char* argv[])
 	for (i = 0; i < n_chr; i++)sizelo2[i] = sizelo1[i] / rand_max_win_linux;
 	int win_gomol = 50;//to compare homology and min peak length	
 	srand((unsigned)time(NULL));
-	//srand(100);//correction
-	{
-		FILE* out_log;
-		if ((out_log = fopen(file_log, "wt")) == NULL)
-		{
-			fprintf(out_log, "Error: Input file %s can't be opened!\n", file_log);
-			exit(1);
-		}
-		fclose(out_log);
-	}
 	for (i = 0; i < n_chr; i++)
 	{
 		strcpy(filechr[i], path_fasta);
@@ -875,7 +867,7 @@ int main(int argc, char* argv[])
 			printf("Input file %s can't be opened!\n", filechr[i]);
 			exit(1);
 		}
-	}
+	}	
 	int tot_len = 0;
 	for (i = 0; i < n_chr; i++)tot_len += sizelo2[i];
 	int* len, nseq = 0, olen = win_gomol, * bad, bad_seq = 0, len_peak_max = 3000;
@@ -900,12 +892,11 @@ int main(int argc, char* argv[])
 			if (peak_real[i][j] == NULL) { puts("Out of memory..."); exit(1); }
 		}
 	}
-	ReadSeq(filei, len, peak_real, win_gomol, len_peak_max);	
-	{
-		FILE* out_log;
+	ReadSeq(filei, len, peak_real, win_gomol, len_peak_max);		
+	{		
 		if ((out_log = fopen(file_log, "at")) == NULL)
 		{
-			fprintf(out_log, "Input file %s can't be opened!\n", file_log);
+			printf("Input file %s can't be opened!\n", file_log);
 			exit(1);
 		}
 		fprintf(out_log, "Genomic sequences passed the length restriction\t%d", nseq);
@@ -932,7 +923,7 @@ int main(int argc, char* argv[])
 	{
 		vec_up[i] = new double[space_size];
 		if (vec_up[i] == NULL) return -1;
-	}	
+	}		
 	seqm* sort;
 	sort = new seqm[nseq];
 	if (sort == NULL) { puts("Out of memory..."); exit(1); }
@@ -1034,7 +1025,7 @@ int main(int argc, char* argv[])
 				}				
 			}
 		}
-	}
+	}	
 	for (i = 0; i < NBIN; i++)fr_all_for[i] /= nseq;
 	for (k = 0; k < TEN; k++)for (i = 0; i < NBIN; i++)fr_all_ford[k][i] /= nseq;
 	double av_up[SPACESIZE];
@@ -1071,7 +1062,7 @@ int main(int argc, char* argv[])
 	for (k = 0; k < space_size; k++)
 	{
 		for (i = 0; i < space_size; i++)uw[k][i] = uw_up[k][i];
-	}
+	}	
 	if (BackMat(space_size) == -1)
 	{
 		printf("BackMat Error %s\n", filei);		
@@ -1107,7 +1098,7 @@ int main(int argc, char* argv[])
 	}
 	avr_up /= nseq;
 	std_up = (std_up - nseq * avr_up * avr_up) / (nseq - 1);
-	std_up = sqrt(std_up);
+	std_up = sqrt(std_up);	
 	double thr_md_up, thr_md_up_prev;
 	int sco_thr_prev = 0, dsco_thr_prev = (int)(0.001 *nseq);				
 	if (dsco_thr_prev < 1)dsco_thr_prev = 1;
@@ -1136,7 +1127,7 @@ int main(int argc, char* argv[])
 	int gomol = 0;
 	int cycle = 1;	
 	int nseqb = height * nseq;		
-	int nseq_thr = (int)(0.95 * nseq) - 1;// move up to 95% percentile
+	int nseq_thr = (int)(0.95 * nseq) - 1;// move up to 95% percentile	
 	int big_step1 = 25000, big_step2 = 20 * big_step1;// (int)(1 / (double)sucrate_dif_thr);
 	double sucrate_dif_thr = 1 / (double)big_step2;// 1/200000 
 	double sucrate_dif = 1;// differential of success rate per big step2	
@@ -1501,11 +1492,10 @@ int main(int argc, char* argv[])
 				notzero++;
 				if (sort[i].hei == height)perfect++;
 			}
-		}
-		FILE* out_log;
+		}		
 		if ((out_log = fopen(file_log, "at")) == NULL)
 		{
-			fprintf(out_log, "Input file %s can't be opened!\n", file_log);
+			printf("Input file %s can't be opened!\n", file_log);
 			exit(1);
 		}
 		fprintf(out_log, "Required %d\tAt least 1 genome sequences\t%d\t%d\t%s\n", height, perfect, notzero, message);
