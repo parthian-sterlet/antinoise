@@ -177,7 +177,7 @@ void EvalLen(char* file, int* len, int* bad, int olen, int len_max)
 			int lenx = (int)strlen(d);
 			int bad1 = 0;
 			int check = CheckStr(file, d, n, bad1);
-			lenx -= bad1;
+			//lenx -= bad1;
 			if ((lenx < len_max && lenx >= olen) && check == 1)
 			{
 				len[n] = lenx;
@@ -900,7 +900,7 @@ int main(int argc, char* argv[])
 			exit(1);
 		}
 		fprintf(out_log, "Genomic sequences passed the length restriction\t%d", nseq);
-		if (bad_seq > 0)fprintf(out_log, "\tIgnored due to length or polyN\t%d\t", bad_seq);
+		if (bad_seq > 0)fprintf(out_log, "\tIgnored due to length or non-standard symbols outside 15-letter alphabet\t%d\t", bad_seq);
 		else fprintf(out_log, "\tNo ignored due to length or polyN\t\t");
 		fprintf(out_log, "\t");
 		fclose(out_log);
