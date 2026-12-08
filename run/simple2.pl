@@ -1,7 +1,7 @@
 #!/usr/bin/perl
 use 5.8.1; use strict; use warnings;
 
-my ($cmd, $path_exe, $path_in, $path_bed, $path_out, $chipseq_file, $bed_or_fasta, $len_back, $genome, $gb_fold, $gb_done, $din_type);
+my ($cmd, $path_exe, $path_in, $path_bed, $path_out, $chipseq_file, $bed_or_fasta, $len_back, $genome, $gb_fold, $gb_perc, $gb_limit, $gb_done, $gb_att_per_one, $din_type);
 my ($bedext, $faext, $backext, $gb_ext1, $gb_ext2, $gb_ext3, $bederr, $chipseq_file_old, $chipseq_file_new);
 
 if(scalar(@ARGV)==0){ die "Wrong arguments!";}
