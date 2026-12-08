@@ -1,9 +1,9 @@
 #!/usr/bin/perl
 use 5.8.1; use strict; use warnings;
 
-my ($cmd, $path_exe, $path_in, $path_bed, $path_out, $genome, $genome_fa, $prepare_genome, $bed_chipseq_file_old, $bed_chipseq_file_new, $bed_chipseq_file);
-my ($bedext, $chr, $backext, $faext, $len_back);
-my ($gb_fold, $gb_at, $gb_limit, $gb_done, $gb_ext1, $gb_ext2, $gb_ext3, $gb_ext4, $gb_ext5, $bederr);
+my ($cmd, $path_exe, $path_in, $path_bed, $path_out, $genome_fa, $prepare_genome, $bed_chipseq_file, $len_back, $genome, $bed_chipseq_file_old, $bed_chipseq_file_new);
+my ($gb_fold, $gb_perc, $gb_limit, $gb_done, $gb_done, $gb_att_per_one, $din_type);
+my ($bedext, $faext, $chr, $backext, $gb_ext1, $gb_ext2, $gb_ext3, $bederr);
 
 if(scalar(@ARGV)==0){ die "Wrong arguments!";}
 
@@ -24,7 +24,7 @@ $gb_att_per_one=     $ARGV[13];# no. of attempts to check success rate of found 
 $din_type=           $ARGV[14];# type of dinucleotide statistics, allowed values of 1, 4 and 10 respect {CG}, {CG,GC,AT,TA}, {all ten}
 
 $bedext = ".bed", $faext = ".fa", $chr = "chr", $backext = "_gb";
-$gb_ext1 = ".outm", $gb_ext2 = ".outd", $gb_ext3 = ".outm_one", $gb_ext4 = ".outd_one", $gb_ext5 = ".outlog";
+$gb_ext1 = ".outm", $gb_ext2 = ".outd", $gb_ext3 = ".outlog";
 $bederr = "bed_errors.txt";
 
 $bed_chipseq_file_old = $path_bed . $bed_chipseq_file;
