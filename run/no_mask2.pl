@@ -17,9 +17,11 @@ $bed_chipseq_file=   $ARGV[6]; # BED file tested, without extention ".bed"
 $len_back=           $ARGV[7]; # 0 means exact correspondence between forground and background, any other value greater than zero will set the length of sequences in the background set
 $genome=             $ARGV[8]; # genome, hg38 mm10 rn6 zf11 dm6 ce235 sc64 sch294 at10 gm21 zm73 mp61
 $gb_fold=            $ARGV[9]; # number of found background sequences per one foreground sequence, (default value 5)
-$gb_at=              $ARGV[10]; # deviation of the A/T nucleotide content of a background sequence from that for a foreground sequence, (default value 0.01)
-$gb_limit=           $ARGV[11]; # total average number of attempts Na to get background sequences from genome per one foreground sequence (default value 10000)
-$gb_done=            $ARGV[12]; # the fraction of completely processed input sequences allowing to stop calculations (default value 0.99)
+$gb_perc=            $ARGV[10]; # maximal percentiile fraction of Mahalanobis Distnace distribution for positive sequences from their average (default value 0.95)
+$gb_limit=           $ARGV[11];# total number of attempts per one sequence (default value 20000)
+$gb_done=            $ARGV[12];# the fraction of completely processed input sequences allowing to stop calculations (default value 0.99)
+$gb_att_per_one=     $ARGV[13];# no. of attempts to check success rate of found sequences. It is used to calculate SuccessRate  = (found_seq - found_seq_pre) / (attempts - attempts_pre)
+$din_type=           $ARGV[14];# type of dinucleotide statistics, allowed values of 1, 4 and 10 respect {CG}, {CG,GC,AT,TA}, {all ten}
 
 $bedext = ".bed", $faext = ".fa", $chr = "chr", $backext = "_gb";
 $gb_ext1 = ".outm", $gb_ext2 = ".outd", $gb_ext3 = ".outm_one", $gb_ext4 = ".outd_one", $gb_ext5 = ".outlog";
@@ -58,6 +60,10 @@ $cmd= "$path_exe/longext_many.exe ${path_in} ${path_out}${bed_chipseq_file}${bed
 print "$cmd\n";
 system $cmd;
 
-$cmd= "$path_exe/background_genome_mono.exe ${path_in} ${path_out}${bed_chipseq_file}${faext} ${path_out}${bed_chipseq_file}${backext} ${gb_fold} ${gb_at} ${gb_limit} ${genome} ${gb_done} ${len_back} ${path_out}${bed_chipseq_file}${gb_ext1} ${path_out}${bed_chipseq_file}${gb_ext2} ${path_out}${bed_chipseq_file}${gb_ext3} ${path_out}${bed_chipseq_file}${gb_ext4} ${path_out}${bed_chipseq_file}${gb_ext5}";
+$cmd= "$path_exe/background_genome_md.exe ${path_in} ${path_out}${bed_chipseq_file}${faext} ${path_out}${bed_chipseq_file}${backext} ${gb_fold} ${gb_perc} ${gb_limit} ${genome} ${gb_done} ${len_back} ${path_out}${bed_chipseq_file}${gb_ext1} ${path_out}${bed_chipseq_file}${gb_ext2} ${path_out}${bed_chipseq_file}${gb_ext3} ${gb_att_per_one} ${din_type}";
 print "$cmd\n";
 system $cmd;
+
+# Sintax: 1 path_genome 2file in_fa, 3file out_fa 4int height 5double fraction of distribution(positive sequences) 6int max attempt per one sequence
+# 7char genome (hg38 mm10 rn6 zf11 dm6 ce235 sc64 sch294 at10 gm21 zm73 mp61) 8double stop_fraction 9int sequence_length (the same OR (>0 && <3000)
+# 10,11file_out (mono-, di-) x (forground_vs_background, statistics) 12file_out log 13int big_step max number of attepmts without success 14#dinucleotide types {1CG 4AT,TA,CG,GC 10All10}
