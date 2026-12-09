@@ -568,10 +568,11 @@ int main(int argc, char* argv[])
 	char d[SEQLEN], filesta[10], fileend[10], genome[10], filefasext[10], filebedext[10];
 	char filei[500], fileofas[500], fileobed[500], fileosta_mo[500], fileosta_di[500], file_log[500], filechr[NCHR][500], path_fasta[500], message[300];
 	FILE *out_fas, *out_bed, *in_seq[NCHR], *outm, *outd, *out_log;
-	if (argc != 12)
+	if (argc != 15)
 	{
-		puts("Sintax: 1 path_genome 2file in_fa, 3file out_fa 4int height 5char genome (hg38 mm10 rn6 zf11 dm6 ce235 sc64 sch294 at10 gm21 zm73 mp61) 6double  stop_fraction");
-		puts("7#dinucleotide types {1CG 4AT,TA,CG,GC 10All10} 8int sequence_length (the same OR (>0 && <3000) 9,10file_out (mono-, di-) x (forground_vs_background, statistics) 11file_out log");
+		puts("Sintax: 1 path_genome 2file in_fa, 3file out_fa 4int height 5double fraction of distribution(positive sequences) 6int max attempt per one sequence\n");
+		puts("7char genome (hg38 mm10 rn6 zf11 dm6 ce235 sc64 sch294 at10 gm21 zm73 mp61) 8double stop_fraction 9int sequence_length (the same OR (>0 && <3000)\n");
+		puts("10,11file_out (mono-, di-) x (forground_vs_background, statistics) 12file_out log 13int big_step max number of attepmts without success 14#dinucleotide types {1CG 4AT,TA,CG,GC 10All10}\n");
 		exit(1);
 	}
 	//for (i = 1; i < argc; i++)printf("%d\t%s\n", i,argv[i]);
@@ -590,13 +591,39 @@ int main(int argc, char* argv[])
 	strcpy(fileobed, argv[3]);//out_file seq
 	strcat(fileobed, filebedext);//out_file bed
 	int height = atoi(argv[4]);
-	strcpy(genome, argv[5]);
-	double stop_thr = atof(argv[6]);//0.99;// fraction of peaks 100% covered with height background sequences	
-	int ndity = atoi(argv[7]);// 1 CG, 4 AT TA CG GC, 10 all ten complementary pairs	
-	int len_back = atoi(argv[8]); //length of background sequences, The value 0 means exact correspondence of sequence lengths in the foreground and background sets, any other value set a fixed length
-	strcpy(fileosta_mo, argv[9]);//out_file sta success rate
-	strcpy(fileosta_di, argv[10]);//out_file sta success rate
-	strcpy(file_log, argv[11]);//out_file sta dinucl content	
+	double fraction_positive_dist = atof(argv[5]);//default 0.95 maximal percentiile fraction of Mahalanobis Distnace distribution for positive sequences from their average = advanced option
+	int attepmt_per_one_seq = atoi(argv[6]);// default 20000 Total number of attempts per one sequence	= advanced options
+	strcpy(genome, argv[7]);
+	double stop_thr = atof(argv[8]);//1 fraction of peaks 100% covered with height background sequences	= advanced option
+	int len_back = atoi(argv[9]); //length of background sequences, The value 0 means exact correspondence of sequence lengths in the foreground and background sets, any other value set a fixed length	
+	strcpy(fileosta_mo, argv[10]);//out_file sta success rate
+	strcpy(fileosta_di, argv[11]);//out_file sta success rate
+	strcpy(file_log, argv[12]);//out_file sta dinucl content		
+	int big_step2 = atoi(argv[13]);// default, 500000 no. of attempts to check success rate of found sequences. It is used to calculate SuccessRate  = (found_seq - found_seq_pre) / (attempts - attempts_pre) = advanced option
+	int ndity = atoi(argv[14]);// 1 {CG}, 4 {AT TA CG GC}, 10 all ten complementary pairs = basic option
+	
+	if(fraction_positive_dist <= 0 || fraction_positive_dist >1)
+	{
+		printf("Fraction of the distribution for positive sequences %f is wrong! It should be > 0 and <=1\n", fraction_positive_dist);
+		fraction_positive_dist = 0.95;
+		printf("Default size %f is accepted!", fraction_positive_dist);
+		//exit(1);
+	}
+	int big_step1 = big_step2 / 20;	// big_step1 = 25000, big_step2 = 20*big_step1 = 500000 default
+	if (big_step1 < 25000)
+	{
+		printf("No. of attempts to check success rate of found sequences %d is too small!", big_step2);
+		big_step1 = 25000, big_step2 = 20 * big_step1;
+		printf("Default size %d is accepted!", big_step2);
+		//exit(1);
+	}
+	if (attepmt_per_one_seq < 20000)
+	{
+		printf("Total number of attempts per one sequence %d is too small!", attepmt_per_one_seq);
+		attepmt_per_one_seq = 20000;
+		printf("Default size %d is accepted!", attepmt_per_one_seq);
+		//exit(1);
+	}
 	{
 		out_log = fopen(file_log, "wt");
 		if (out_log == NULL)
@@ -1123,12 +1150,11 @@ int main(int argc, char* argv[])
 	int found_backs_pre = 0;	
 	int attempt = 0;
 	int attempt_pre = 0;
-	int attempt_max = nseq * 20000;
+	int attempt_max = nseq * attepmt_per_one_seq;
 	int gomol = 0;
 	int cycle = 1;	
 	int nseqb = height * nseq;		
-	int nseq_thr = (int)(0.95 * nseq) - 1;// move up to 95% percentile	
-	int big_step1 = 25000, big_step2 = 20 * big_step1;// (int)(1 / (double)sucrate_dif_thr);
+	int nseq_thr = (int)(fraction_positive_dist * nseq) - 1;// move up to 95% percentile		
 	double sucrate_dif_thr = 1 / (double)big_step2;// 1/200000 
 	double sucrate_dif = 1;// differential of success rate per big step2	
 	double fr_completed = 0;		//fraction of completed sequences with required height
