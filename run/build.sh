@@ -5,13 +5,13 @@ chmod a+x simple2.pl
 chmod a+x command_line_simple1
 chmod a+x command_line_simple2
 chmod a+x mask1.pl
+chmod a+x mask2.pl
 chmod a+x no_mask1.pl
+chmod a+x no_mask2.pl
 chmod a+x command_line_no_mask1
+chmod a+x command_line_no_mask2
 chmod a+x command_line_blacklisted1
 chmod a+x command_line_whitelisted1
-chmod a+x mask2.pl
-chmod a+x no_mask2.pl
-chmod a+x command_line_no_mask2
 chmod a+x command_line_blacklisted2
 chmod a+x command_line_whitelisted2
 
