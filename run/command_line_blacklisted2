@@ -1,11 +1,11 @@
 # prepare genome from FASTA, check overlap of regions
-./mask2.pl ../run/ ../genomes/sc64/ ../examples/sc64/ ../black_v2_a/ Saccharomyces_cerevisiae.R64-1-1.dna.toplevel.fa 1 simpleRepeats.bed -1 1 PEAKS043150_GCN4_P03069_MACS2 0 sc64 5 0.95 20000 1 500000 1
+./mask2.pl ../run/ ../genomes/sc64/ ../examples/sc64/ ../black_v2_1/ Saccharomyces_cerevisiae.R64-1-1.dna.toplevel.fa 1 simpleRepeats.bed -1 1 PEAKS043150_GCN4_P03069_MACS2 0 sc64 5 0.95 20000 1 500000 1
 
 # do not prepare genome from FASTA, check overlap of regions
-#./mask2.pl ../run/ ../genomes/sc64/ ../examples/sc64/ ../black_v2_b/ Saccharomyces_cerevisiae.R64-1-1.dna.toplevel.fa 0 simpleRepeats.bed -1 1 PEAKS043150_GCN4_P03069_MACS2 0 sc64 5 0.95 20000 1 500000 1
+#./mask2.pl ../run/ ../genomes/sc64/ ../examples/sc64/ ../black_v2_2/ Saccharomyces_cerevisiae.R64-1-1.dna.toplevel.fa 0 simpleRepeats.bed -1 1 PEAKS043150_GCN4_P03069_MACS2 0 sc64 5 0.95 20000 1 500000 1
 
 # prepare genome from FASTA, do not check overlap of regions
-#./mask2.pl ../run/ ../genomes/sc64/ ../examples/sc64/ ../black_v2_c/ Saccharomyces_cerevisiae.R64-1-1.dna.toplevel.fa 1 microsat.bed -1 0 PEAKS043150_GCN4_P03069_MACS2 0 sc64 5 0.95 20000 1 500000 1
+#./mask2.pl ../run/ ../genomes/sc64/ ../examples/sc64/ ../black_v2_3/ Saccharomyces_cerevisiae.R64-1-1.dna.toplevel.fa 1 microsat.bed -1 0 PEAKS043150_GCN4_P03069_MACS2 0 sc64 5 0.95 20000 1 500000 1
 
 # do not prepare genome from FASTA, do not check overlap of regions
-#./mask2.pl ../run/ ../genomes/sc64/ ../examples/sc64/ ../black_v2_d/ Saccharomyces_cerevisiae.R64-1-1.dna.toplevel.fa 0 microsat.bed -1 0 PEAKS043150_GCN4_P03069_MACS2 0 sc64 5 0.95 20000 1 500000 1
+#./mask2.pl ../run/ ../genomes/sc64/ ../examples/sc64/ ../black_v2_4/ Saccharomyces_cerevisiae.R64-1-1.dna.toplevel.fa 0 microsat.bed -1 0 PEAKS043150_GCN4_P03069_MACS2 0 sc64 5 0.95 20000 1 500000 1
