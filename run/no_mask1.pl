@@ -1,9 +1,9 @@
 #!/usr/bin/perl
 use 5.8.1; use strict; use warnings;
 
-my ($cmd, $path_exe, $path_in, $path_bed, $path_out, $genome, $genome_fa, $prepare_genome, $bed_chipseq_file_old, $bed_chipseq_file_new, $bed_chipseq_file);
-my ($bedext, $chr, $backext, $faext, $len_back);
-my ($gb_fold, $gb_at, $gb_limit, $gb_done, $gb_ext1, $gb_ext2, $gb_ext3, $gb_ext4, $gb_ext5, $bederr);
+my ($cmd, $path_exe, $path_in, $path_bed, $path_out, $genome_fa, $prepare_genome, $bed_chipseq_file, $len_back, $genome, $gb_fold, $gb_at, $gb_limit, $gb_done, ${gb_att_per_one});
+my ($bedext, $chr, $backext, $faext);
+my ($gb_ext1, $gb_ext2, $gb_ext3, $bederr, $bed_chipseq_file_old, $bed_chipseq_file_new);
 
 if(scalar(@ARGV)==0){ die "Wrong arguments!";}
 
@@ -18,11 +18,12 @@ $len_back=           $ARGV[7]; # 0 means exact correspondence between forground 
 $genome=             $ARGV[8]; # genome, hg38 mm10 rn6 zf11 dm6 ce235 sc64 sch294 at10 gm21 zm73 mp61
 $gb_fold=            $ARGV[9]; # number of found background sequences per one foreground sequence, (default value 5)
 $gb_at=              $ARGV[10]; # deviation of the A/T nucleotide content of a background sequence from that for a foreground sequence, (default value 0.01)
-$gb_limit=           $ARGV[11]; # total average number of attempts Na to get background sequences from genome per one foreground sequence (default value 10000)
-$gb_done=            $ARGV[12]; # the fraction of completely processed input sequences allowing to stop calculations (default value 0.99)
+$gb_limit=           $ARGV[11]; # total average number of attempts Na to get background sequences from genome per one foreground sequence (default value 20000)
+$gb_done=            $ARGV[12]; # the fraction of completely processed input sequences allowing to stop calculations (default value 1)
+$gb_att_per_one=     $ARGV[13];# no. of attempts to check success rate of found sequences. It is used to calculate SuccessRate  = (found_seq - found_seq_pre) / (attempts - attempts_pre) (default value 500000)
 
 $bedext = ".bed", $faext = ".fa", $chr = "chr", $backext = "_gb";
-$gb_ext1 = ".outm", $gb_ext2 = ".outd", $gb_ext3 = ".outm_one", $gb_ext4 = ".outd_one", $gb_ext5 = ".outlog";
+$gb_ext1 = ".outm", $gb_ext2 = ".outd", $gb_ext3 = ".outlog";
 $bederr = "bed_errors.txt";
 
 $bed_chipseq_file_old = $path_bed . $bed_chipseq_file;
@@ -58,6 +59,9 @@ $cmd= "$path_exe/longext_many.exe ${path_in} ${path_out}${bed_chipseq_file}${bed
 print "$cmd\n";
 system $cmd;
 
-$cmd= "$path_exe/background_genome_mono.exe ${path_in} ${path_out}${bed_chipseq_file}${faext} ${path_out}${bed_chipseq_file}${backext} ${gb_fold} ${gb_at} ${gb_limit} ${genome} ${gb_done} ${len_back} ${path_out}${bed_chipseq_file}${gb_ext1} ${path_out}${bed_chipseq_file}${gb_ext2} ${path_out}${bed_chipseq_file}${gb_ext3} ${path_out}${bed_chipseq_file}${gb_ext4} ${path_out}${bed_chipseq_file}${gb_ext5}";
+$cmd= "$path_exe/background_genome_mono.exe ${path_in} ${path_out}${bed_chipseq_file}${faext} ${path_out}${bed_chipseq_file}${backext} ${gb_fold} ${gb_at} ${gb_limit} ${genome} ${gb_done} ${len_back} ${path_out}${bed_chipseq_file}${gb_ext1} ${path_out}${bed_chipseq_file}${gb_ext2} ${path_out}${bed_chipseq_file}${gb_ext3} ${gb_att_per_one}";
 print "$cmd\n";
 system $cmd;
+
+# puts("Sintax: 1 path_genome 2file in_fa, 3file out_fa 4int height 5double mono prec 6int back_iter 7char genome (hg38 mm10 rn6 zf11 dm6 ce235 sc64 sch294 at10 gm21 zm73 mp61)");
+# puts("8double stop_fraction 9int sequence_length (the same OR (>0 && <3000) 10,11file_out (mono-, di-) x (forground_vs_background, statistics) 12file_out log 13int big_step max number of attepmts without success");
