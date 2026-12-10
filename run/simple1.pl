@@ -22,7 +22,7 @@ $gb_done=            $ARGV[11]; # the fraction of completely processed input seq
 $gb_att_per_one=     $ARGV[12];# no. of attempts to check success rate of found sequences. It is used to calculate SuccessRate  = (found_seq - found_seq_pre) / (attempts - attempts_pre) (default value 500000)
 
 $bedext = ".bed", $faext = ".fa", $backext = "_gb";
-$gb_ext1 = ".outm", $gb_ext2 = ".outd", $gb_ext3 = ".outm_one", $gb_ext4 = ".outd_one", $gb_ext5 = ".outlog";
+$gb_ext1 = ".outm", $gb_ext2 = ".outd", $gb_ext3 = ".outlog";
 $bederr = "bed_errors.txt";
 
 $chipseq_file_old = $path_bed . $chipseq_file;
