@@ -37,7 +37,7 @@ int compare_len1(const void* X1, const void* X2)
 	if (S1->fcg - S2->fcg < 0)return -1;
 	return 0;
 }
-char *TransStr(char *d)
+char* TransStr(char* d)
 {
 	int i, c, lens;
 	lens = (int)strlen(d);
@@ -49,7 +49,7 @@ char *TransStr(char *d)
 	}
 	return(d);
 }
-void DelChar(char *str, char c)
+void DelChar(char* str, char c)
 {
 	int i, lens, size;
 
@@ -227,7 +227,7 @@ void EvalLen(char* file, int* len, int* bad, int olen, int len_max)
 		strcat(d, l);
 	}
 }
-char *TransStrBack(char *d)
+char* TransStrBack(char* d)
 {
 	int i, c, lens;
 	lens = (int)strlen(d);
@@ -239,7 +239,7 @@ char *TransStrBack(char *d)
 	}
 	return(d);
 }
-int ComplStr(char *d)
+int ComplStr(char* d)
 {
 	int i, len;
 	len = (int)strlen(d);
@@ -250,10 +250,10 @@ int ComplStr(char *d)
 	{
 		switch (d1[len - i - 1])
 		{
-		case 'A': {d[i] = 'T'; break; }
-		case 'T': {d[i] = 'A'; break; }
-		case 'C': {d[i] = 'G'; break; }
-		case 'G': {d[i] = 'C'; break; }
+		case 'A': { d[i] = 'T'; break; }
+		case 'T': { d[i] = 'A'; break; }
+		case 'C': { d[i] = 'G'; break; }
+		case 'G': { d[i] = 'C'; break; }
 		default: d[i] = 'N';
 		}
 	}
@@ -400,15 +400,15 @@ void Mix(char* a, char* b)
 }
 void BigMix1(char* d, int len)
 {
-	int r;		
+	int r;
 	for (r = 0; r < len - 1; r++) Mix(&d[r], &d[1 + r + (rand() % (len - 1 - r))]);
 }
-int main(int argc, char *argv[])
+int main(int argc, char* argv[])
 {
 	int i, j, k, m;
 	char d[SEQLEN], filesta[10], fileend[10], genome[10], filefasext[10], filebedext[10], message[300];
 	char filei[500], fileofas[500], fileobed[500], fileosta_mo[500], fileosta_di[500], file_log[500], filechr[NCHR][500], path_fasta[500];
-	FILE *out_fas, *out_bed, *in_seq[NCHR], *outm, *outd, *out_log;
+	FILE* out_fas, * out_bed, * in_seq[NCHR], * outm, * outd, * out_log;
 	if (argc != 14)
 	{
 		puts("Sintax: 1 path_genome 2file in_fa, 3file out_fa 4int height 5double mono prec 6int back_iter 7char genome (hg38 mm10 rn6 zf11 dm6 ce235 sc64 sch294 at10 gm21 zm73 mp61)");
@@ -423,7 +423,7 @@ int main(int argc, char *argv[])
 	char name_chr[NCHR][20];
 
 	int sizelo1[NCHR], sizelo2[NCHR];//lengths in bp, Mb
-	int n_chr=0;
+	int n_chr = 0;
 	strcpy(path_fasta, argv[1]);
 	strcpy(filei, argv[2]);//in_file
 	strcpy(fileofas, argv[3]);//out_file seq	
@@ -431,7 +431,7 @@ int main(int argc, char *argv[])
 	strcpy(fileobed, argv[3]);//out_file seq
 	strcat(fileobed, filebedext);//out_file bed
 	int height = atoi(argv[4]);
-	double mono_prec = atof(argv[5]);		
+	double mono_prec = atof(argv[5]);
 	int attepmt_per_one_seq = atoi(argv[6]);// default 20000 Total number of attempts per one sequence	= advanced options
 	strcpy(genome, argv[7]);
 	double stop_thr = atof(argv[8]);//0.99;// fraction of peaks 100% covered with height background sequences
@@ -440,7 +440,7 @@ int main(int argc, char *argv[])
 	strcpy(fileosta_di, argv[11]);//out_file sta di
 	strcpy(file_log, argv[12]);//out_file sta dinucl content	
 	int big_step2 = atoi(argv[13]);// default, 500000 no. of attempts to check success rate of found sequences. It is used to calculate SuccessRate  = (found_seq - found_seq_pre) / (attempts - attempts_pre) = advanced option
-	
+
 	int big_step1 = big_step2 / 20;	// big_step1 = 25000, big_step2 = 20*big_step1 = 500000 default
 	int len_peak_max = 3000; //max_peak_length		
 	if (big_step1 < 25000)
@@ -466,12 +466,12 @@ int main(int argc, char *argv[])
 	{
 		printf("Fraction of peaks %f is wrong!\n", stop_thr);
 		exit(1);
-	}	
+	}
 	if (height > 1000 || height <= 0)
 	{
 		printf("Maximal number of background sequences per one foreground sequence: %d is wrong or too large!\n", height);
 		exit(1);
-	}	
+	}
 	int genome_rec = 0;
 	if (strcmp(genome, "at10") == 0)
 	{
@@ -518,7 +518,7 @@ int main(int argc, char *argv[])
 						sizelo1[i] = sizelo_mm39[i];
 						strcpy(name_chr[i], name_chr_mm[i]);
 					}
-				}				
+				}
 			}
 			else
 			{
@@ -640,7 +640,7 @@ int main(int argc, char *argv[])
 														sizelo1[i] = sizelo_zf11[i];
 														strcpy(name_chr[i], name_chr_zf[i]);
 													}
-												}												
+												}
 												else
 												{
 													if (strcmp(genome, "sb3") == 0)
@@ -693,14 +693,14 @@ int main(int argc, char *argv[])
 	}
 	if (genome_rec == 0)
 	{
-		printf("Genome %s is not recognized\n",genome);
+		printf("Genome %s is not recognized\n", genome);
 		exit(1);
-	}	
+	}
 	int rand_max_win_linux = 32767;
 	for (i = 0; i < n_chr; i++)sizelo2[i] = sizelo1[i] / rand_max_win_linux;
 	int win_gomol = 50;//to compare homology and min peak length	
-	srand((unsigned)time(NULL));	
-	{		
+	srand((unsigned)time(NULL));
+	{
 		if ((out_log = fopen(file_log, "wt")) == NULL)
 		{
 			printf("Error: Input file %s can't be opened!\n", file_log);
@@ -722,20 +722,20 @@ int main(int argc, char *argv[])
 	}
 	int tot_len = 0;
 	for (i = 0; i < n_chr; i++)tot_len += sizelo2[i];
-	int *len, nseq = 0, olen = win_gomol, *bad, bad_seq=0;
+	int* len, nseq = 0, olen = win_gomol, * bad, bad_seq = 0;
 	EvalSeq(filei, nseq, olen, len_peak_max, bad_seq);
 	len = new int[nseq];
 	if (len == NULL) { puts("Out of memory..."); exit(1); }
 	bad = new int[nseq];
-	if (bad == NULL){ puts("Out of memory..."); exit(1); }
-	int dnseq = 0;	
+	if (bad == NULL) { puts("Out of memory..."); exit(1); }
+	int dnseq = 0;
 	EvalLen(filei, len, bad, olen, len_peak_max);
-	char ***peak_real;
-	peak_real = new char**[2];
+	char*** peak_real;
+	peak_real = new char** [2];
 	if (peak_real == NULL) { puts("Out of memory..."); exit(1); }
 	for (i = 0; i < 2; i++)
 	{
-		peak_real[i] = new char*[nseq];
+		peak_real[i] = new char* [nseq];
 		for (j = 0; j < nseq; j++)
 		{
 			peak_real[i][j] = new char[len[j] + bad[j] + 1];
@@ -743,7 +743,7 @@ int main(int argc, char *argv[])
 		}
 	}
 	ReadSeq(filei, len, peak_real, win_gomol, len_peak_max);
-	{		
+	{
 		if ((out_log = fopen(file_log, "at")) == NULL)
 		{
 			fprintf(out_log, "Input file %s can't be opened!\n", file_log);
@@ -752,7 +752,7 @@ int main(int argc, char *argv[])
 		fprintf(out_log, "Genomic sequences passed the length restriction\t%d", nseq);
 		if (bad_seq > 0)fprintf(out_log, "\tIgnored due to length or non-standard symbols outside 15-letter alphabet\t%d\t", bad_seq);
 		else fprintf(out_log, "\tNo ignored due to length or polyN\t\t");
-	//	fprintf(out_log, "\n");
+		//	fprintf(out_log, "\n");
 		fclose(out_log);
 	}
 	double fr_all_for[NBIN], fr_all_back[NBIN], val[NBIN], vald[NBIN];
@@ -766,7 +766,7 @@ int main(int argc, char *argv[])
 		for (i = 1; i < NBIN; i++)vald[i] = vald[i - 1] + step_frd;
 		for (j = 0; j < TEN; j++)for (i = 0; i < NBIN; i++)fr_all_ford[j][i] = fr_all_backd[j][i] = 0;
 	}
-	int nbin1 = NBIN - 1;	
+	int nbin1 = NBIN - 1;
 	seqm* sort;
 	sort = new seqm[nseq];
 	if (sort == NULL) { puts("Out of memory..."); exit(1); }
@@ -780,7 +780,7 @@ int main(int argc, char *argv[])
 			int len_acgt = mat + mcg;
 			sort[i].num = i;
 			sort[i].hei = 0;
-			sort[i].len = len[i];			
+			sort[i].len = len[i];
 			GetSost(peak_real[0][i], 2, 16, dic);
 			double mocf[2];
 			mocf[0] = (double)mat / len_acgt;
@@ -790,7 +790,7 @@ int main(int argc, char *argv[])
 			dexp[0] = mocf[0] * mocf[0] / 4;
 			dexp[1] = mocf[0] * mocf[1] / 4;
 			dexp[2] = mocf[1] * mocf[1] / 4;
-			int len_acgt1 = len_acgt - 1;			
+			int len_acgt1 = len_acgt - 1;
 			{
 				double valx = mocf[1];
 				if (valx == 0)fr_all_for[0]++;
@@ -841,18 +841,18 @@ int main(int argc, char *argv[])
 		}
 	}
 	for (i = 0; i < NBIN; i++)fr_all_for[i] /= nseq;
-	for (k = 0; k < TEN; k++)for (i = 0; i < NBIN; i++)fr_all_ford[k][i] /= nseq;		
+	for (k = 0; k < TEN; k++)for (i = 0; i < NBIN; i++)fr_all_ford[k][i] /= nseq;
 	if ((out_fas = fopen(fileofas, "wt")) == NULL)
 	{
 		printf("Input file %s can't be opened!", fileofas);
 		exit(1);
-	}	
+	}
 	if ((out_bed = fopen(fileobed, "wt")) == NULL)
 	{
 		printf("Input file %s can't be opened!", fileobed);
 		exit(1);
-	}	
-	memset(message, '\0', sizeof(message));	
+	}
+	memset(message, '\0', sizeof(message));
 	int zero_tot = 0;
 	int attempt_max = nseq * attepmt_per_one_seq;
 	int nseqb = nseq * height;
@@ -863,22 +863,22 @@ int main(int argc, char *argv[])
 	if (len_back > 0)
 	{
 		for (i = 0; i < nseq; i++)sort[i].len = len_back;
-		len_max = len_min = len_back;		
+		len_max = len_min = len_back;
 	}
 	else
 	{
 		qsort((void*)(&sort[0]), nseq, sizeof(sort[0]), compare_len1);
 		len_max = sort[nseq - 1].len;
 		len_min = sort[0].len;
-	}	
+	}
 	int found_backs = 0;
 	int found_backs_pre = 0;
 	int attempt = 0;
-	int attempt_pre = 0;		
-	double fr_completed = 0;		
-	int found_bacs_step = nseq / 2;
+	int attempt_pre = 0;
+	double fr_completed = 0;
+	int found_bacs_step = nseqb / 10;
 	while ((attempt < attempt_max && found_backs < nseqb) && (fr_completed < stop_thr && sucrate_dif >= sucrate_dif_thr))
-	{		
+	{
 		int rr = rand();
 		int chr_z = 1, sum = 0, ra = rr % tot_len;
 		for (i = 0; i < n_chr; i++)
@@ -897,9 +897,9 @@ int main(int argc, char *argv[])
 		int rest_space = sizelo1[chr_z] - rb;
 		rr = rand();
 		rb += rr % rand_max_win_linux;
-		fseek(in_seq[chr_z], (long)(rb), SEEK_SET);										
-		if (fgets(d, len_max + 1, in_seq[chr_z]) == NULL)continue;				
-		if (strchr(d, 'N') == NULL)		
+		fseek(in_seq[chr_z], (long)(rb), SEEK_SET);
+		if (fgets(d, len_max + 1, in_seq[chr_z]) == NULL)continue;
+		if (strchr(d, 'N') == NULL)
 		{
 			attempt++;
 			TransStrBack(d);
@@ -909,7 +909,7 @@ int main(int argc, char *argv[])
 			{
 				int nat = 0, ncg = 0;
 				for (i = 0; i < len_min; i++)
-				{					
+				{
 					if (d[i] == 'A' || d[i] == 'T')nat++;
 					else if (d[i] == 'C' || d[i] == 'G')ncg++;
 				}
@@ -923,7 +923,7 @@ int main(int argc, char *argv[])
 				double fcgcur_2 = (double)ncg / (nat + ncg);
 				fcgcur_min = Min(fcgcur_1, fcgcur_2);
 				fcgcur_max = Max(fcgcur_1, fcgcur_2);
-				fcgcur_min -= mono_prec;				
+				fcgcur_min -= mono_prec;
 				fcgcur_max += mono_prec;
 				if (fcgcur_min < 0)fcgcur_min = 0;
 				if (fcgcur_max > 1)fcgcur_max = 1;
@@ -937,23 +937,23 @@ int main(int argc, char *argv[])
 				if (sort[i].hei >= height)continue;
 				if (sort[i].fcg < fcgcur_min || sort[i].fcg > fcgcur_max)continue;
 				int dif_len = sort[i].len - len_acgt1;
-				for(j = 0; j < dif_len; j++)
+				for (j = 0; j < dif_len; j++)
 				{
 					int j1 = len_acgt1 + j;
 					if (d[j1] == 'A' || d[j1] == 'T')nat1++;
-					else if (d[j1] == 'C' || d[j1] == 'G')ncg1++;					
+					else if (d[j1] == 'C' || d[j1] == 'G')ncg1++;
 				}
 				len_acgt1 = nat1 + ncg1;
 				fcgcur_here = (double)ncg1 / len_acgt1;
 				mono_dif = fabs(fcgcur_here - sort[i].fcg);
 				if (mono_dif < mono_prec)
-				{					
+				{
 					i_best = i;
 					break;
 				}
 			}
-			if(i_best != -1)
-			{								
+			if (i_best != -1)
+			{
 				char d1[SEQLEN];
 				strncpy(d1, d, sort[i_best].len);
 				d1[sort[i_best].len] = '\0';
@@ -985,7 +985,7 @@ int main(int argc, char *argv[])
 					sort[i_best].hei++;
 					fprintf(out_fas, ">peak_%d_seq_%d\tchr%s\t%d\t%d\tMo_%f\n", sort[i_best].num, sort[i_best].hei, name_chr[chr_z], rb, rb + sort[i_best].len, mono_dif);
 					fprintf(out_fas, "%s\n", d1);
-					fprintf(out_bed, "chr%s\t%d\t%d\n", name_chr[chr_z], rb, rb + sort[i_best].len);							
+					fprintf(out_bed, "chr%s\t%d\t%d\n", name_chr[chr_z], rb, rb + sort[i_best].len);
 					done = 1;
 					found_backs++;
 					int jk = 0;
@@ -1000,14 +1000,14 @@ int main(int argc, char *argv[])
 					fr_all_back[jk]++;
 					double mocf[2];
 					mocf[1] = fcgcur_here;
-					mocf[0] = 1 - fcgcur_here;					
+					mocf[0] = 1 - fcgcur_here;
 					int dic[16];
 					GetSost(d1, 2, 16, dic);
 					double dexp[3];// di  0aa/tt 1ac/gt 2ag/ct 3at 4ca/tg 5cc/gg 6cg 7ga/tc 8gc 9ta .., popolam 012 457
 					dexp[0] = mocf[0] * mocf[0] / 4;
 					dexp[1] = mocf[0] * mocf[1] / 4;
 					dexp[2] = mocf[1] * mocf[1] / 4;
-					int len_acgt_m1 = len_acgt1 - 1; 
+					int len_acgt_m1 = len_acgt1 - 1;
 					double valx[TEN];
 					valx[0] = (double)(dic[0] + dic[15]) / len_acgt_m1 / dexp[0] / 2; //0aa/tt
 					valx[1] = (double)(dic[1] + dic[11]) / len_acgt_m1 / dexp[1] / 2;//1ac/gt
@@ -1047,7 +1047,7 @@ int main(int argc, char *argv[])
 					if (found_backs == nseqb)
 					{
 						sprintf(message, "All %d sequences are found", found_backs);
-					}	
+					}
 					else
 					{
 						if (found_backs % found_bacs_step == 0)
@@ -1073,7 +1073,7 @@ int main(int argc, char *argv[])
 							}
 						}
 					}
-				}								
+				}
 			}
 			if (done == 0)
 			{
@@ -1120,9 +1120,9 @@ int main(int argc, char *argv[])
 				{
 					sprintf(message, "No. of attempts %d without successes came", big_step2);
 					break;
-				}				
+				}
 			}
-		}																					
+		}
 	}
 	{
 		/*if ((out_log = fopen(file_log, "at")) == NULL)
@@ -1130,7 +1130,7 @@ int main(int argc, char *argv[])
 			fprintf(out_log, "Input file %s can't be opened!\n", file_log);
 			exit(1);
 		}
-		fprintf(out_log, "Calculations are completed. Required %d genomes sequences are found for %d input sequences out of total %d. ", height, heis, nseq);		
+		fprintf(out_log, "Calculations are completed. Required %d genomes sequences are found for %d input sequences out of total %d. ", height, heis, nseq);
 		if (bad_seq > 0)fprintf(out_log, "Totally %d sequences are ignored due to length or high content of polyN tracts", bad_seq);
 		fprintf(out_log, "\n");
 		fclose(out_log);*/
@@ -1173,8 +1173,8 @@ int main(int argc, char *argv[])
 		}
 	}*/
 	fclose(out_fas);
-	fclose(out_bed);	
-	
+	fclose(out_bed);
+
 	if ((outm = fopen(fileosta_mo, "wt")) == NULL)
 	{
 		printf("Input file %s can't be opened!", fileosta_mo);
