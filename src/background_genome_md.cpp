@@ -27,8 +27,20 @@ int compare_qq(const void* X1, const void* X2)
 struct seqm {
 	int len;//length	
 	int hei;
+	int num;
 	double rm;
+	double fcg;
 };
+int compare_len1(const void* X1, const void* X2)
+{
+	struct seqm* S1 = (struct seqm*)X1;
+	struct seqm* S2 = (struct seqm*)X2;
+	if (S1->len - S2->len > 0)return 1;
+	if (S1->len - S2->len < 0)return -1;
+	if (S1->fcg - S2->fcg > 0)return 1;
+	if (S1->fcg - S2->fcg < 0)return -1;
+	return 0;
+}
 char* TransStr(char* d)
 {
 	int i, c, lens;
@@ -177,8 +189,8 @@ void EvalLen(char* file, int* len, int* bad, int olen, int len_max)
 			int lenx = (int)strlen(d);
 			int bad1 = 0;
 			int check = CheckStr(file, d, n, bad1);
-			//lenx -= bad1;
-			if ((lenx < len_max && lenx >= olen) && check == 1)
+			int lenx_pure = lenx - bad1;
+			if ((lenx_pure < len_max && lenx_pure >= olen) && check == 1)
 			{
 				len[n] = lenx;
 				bad[n] = bad1;
@@ -602,6 +614,7 @@ int main(int argc, char* argv[])
 	int big_step2 = atoi(argv[13]);// default, 500000 no. of attempts to check success rate of found sequences. It is used to calculate SuccessRate  = (found_seq - found_seq_pre) / (attempts - attempts_pre) = advanced option
 	int ndity = atoi(argv[14]);// 1 {CG}, 4 {AT TA CG GC}, 10 all ten complementary pairs = basic option
 	
+	int len_peak_max = 3000; //max_peak_length
 	if(fraction_positive_dist <= 0 || fraction_positive_dist >1)
 	{
 		printf("Fraction of the distribution for positive sequences %f is wrong! It should be > 0 and <=1\n", fraction_positive_dist);
@@ -897,7 +910,7 @@ int main(int argc, char* argv[])
 	}	
 	int tot_len = 0;
 	for (i = 0; i < n_chr; i++)tot_len += sizelo2[i];
-	int* len, nseq = 0, olen = win_gomol, * bad, bad_seq = 0, len_peak_max = 3000;
+	int* len, nseq = 0, olen = win_gomol, * bad, bad_seq = 0;
 	EvalSeq(filei, nseq, olen, len_peak_max, bad_seq);
 	len = new int[nseq];
 	if (len == NULL) { puts("Out of memory..."); exit(1); }
@@ -954,8 +967,7 @@ int main(int argc, char* argv[])
 	seqm* sort;
 	sort = new seqm[nseq];
 	if (sort == NULL) { puts("Out of memory..."); exit(1); }
-	int nbin1 = NBIN - 1;
-	int len_min = 10000, len_max = 0;
+	int nbin1 = NBIN - 1;	
 	{
 		int moc[4], dic[16];
 		for (i = 0; i < nseq; i++)
@@ -964,14 +976,13 @@ int main(int argc, char* argv[])
 			int mat = moc[0] + moc[3];
 			int mcg = moc[1] + moc[2];
 			int len_acgt = mat + mcg;
-			if (len_acgt < len_min)len_min = len_acgt;
-			if (len_acgt > len_max)len_max = len_acgt;
 			sort[i].len = len_acgt;			
 			sort[i].hei = 0;
+			sort[i].num = i;
 			GetSost(peak_real[0][i], 2, 16, dic);
 			double mocf[2];
 			mocf[0] = (double)mat / len_acgt;
-			mocf[1] = vec_up[i][space_size1] = (double)mcg / len_acgt;
+			mocf[1] = vec_up[i][space_size1] = sort[i].fcg = (double)mcg / len_acgt;
 			double dexp[3];// di  0aa/tt 1ac/gt 2ag/ct 3at 4ca/tg 5cc/gg 6cg 7ga/tc 8gc 9ta .., popolam 012 457
 			dexp[0] = mocf[0] * mocf[0] / 4;
 			dexp[1] = mocf[0] * mocf[1] / 4;
@@ -1130,11 +1141,18 @@ int main(int argc, char* argv[])
 	int sco_thr_prev = 0, dsco_thr_prev = (int)(0.001 *nseq);				
 	if (dsco_thr_prev < 1)dsco_thr_prev = 1;
 	thr_md_up = thr_md_up_prev = rmp[sco_thr_prev];	
-	if (len_back > 0 && len_min > len_back)
+	int len_max = 0, len_min = 0;
+	if (len_back > 0)
 	{
-		printf("Background sequences cannot be found since their required length %d exceeds the minimal length %d of foreground sequences!\n", len_back, len_min);
-		exit(1);
+		for (i = 0; i < nseq; i++)sort[i].len = len_back;
+		len_max = len_min = len_back;
 	}
+	else
+	{
+		qsort((void*)(&sort[0]), nseq, sizeof(sort[0]), compare_len1);
+		len_max = sort[nseq - 1].len;
+		len_min = sort[0].len;
+	}	
 	if ((out_fas = fopen(fileofas, "wt")) == NULL)
 	{
 		printf("Input file %s can't be opened!", fileofas);
@@ -1147,36 +1165,20 @@ int main(int argc, char* argv[])
 	}
 	memset(message, '\0', sizeof(message));
 	int found_backs = 0;		
-	int found_backs_pre = 0;	
+	int found_backs_pre1 = 0, found_backs_pre2 = 0;// for big_step1, big_step2
 	int attempt = 0;
 	int attempt_pre = 0;
 	int attempt_max = nseq * attepmt_per_one_seq;
-	int gomol = 0;
-	int cycle = 1;	
+	int gomol = 0;	
 	int nseqb = height * nseq;		
 	int nseq_thr = (int)(fraction_positive_dist * nseq) - 1;// move up to 95% percentile		
 	double sucrate_dif_thr = 1 / (double)big_step2;// 1/200000 
 	double sucrate_dif = 1;// differential of success rate per big step2	
 	double fr_completed = 0;		//fraction of completed sequences with required height
-	int t = 0;// index of input sequences
+	int found_bacs_step = nseqb / 10;
+	double mono_prec = 0.01;
 	while ((attempt < attempt_max && found_backs < nseqb) && (fr_completed < stop_thr && sucrate_dif >= sucrate_dif_thr))
 	{
-		/*if (t >= nseq || sort[t].hei > height)
-		{
-			int yy = 0;
-		}*/
-		/*if (fr_completed > stop_thr || sucrate_dif < sucrate_dif_thr)
-		{				
-			if (fr_completed > stop_thr)
-			{
-				sprintf(message,"Fraction %f is reached, thr stop %f came", fr_completed, stop_thr);
-			}
-			if (sucrate_dif < sucrate_dif_thr)
-			{
-				sprintf(message, "SucRateDif %f is reached, SucRate thr %f came", sucrate_dif, sucrate_dif_thr);
-			}
-			break;
-		}*/			
 		//printf("Start peak %d Hei %d\t",t+1, sort[t].hei);
 		int rr = rand();
 		int chr_z = 1, sum = 0, ra = rr % tot_len;
@@ -1197,100 +1199,250 @@ int main(int argc, char* argv[])
 		rr = rand();
 		rb += rr % rand_max_win_linux;
 		//printf("Pos %d\n", rb);
-		fseek(in_seq[chr_z], (long)(rb), SEEK_SET);				
-		int seqb_len;
-		if (len_back > 0)seqb_len = len_back;
-		else seqb_len = sort[t].len;
-		if(fgets(d, seqb_len + 1, in_seq[chr_z]) != NULL)
+		fseek(in_seq[chr_z], (long)(rb), SEEK_SET);						
+		if(fgets(d, len_max + 1, in_seq[chr_z]) != NULL)
 		{
 			TransStrBack(d);
-			d[seqb_len] = '\0';
+			d[len_max] = '\0';				
 			if (strchr(d, 'N') == NULL)
 			{					
-				attempt++;				
-				//if (attempt > 800)printf("Thr %f\n", thr_md_up);//correction
-				int moc[4], dic[16];
-				GetSost(d, 1, 4, moc);
-				int mat = moc[0] + moc[3];
-				int mcg = moc[1] + moc[2];
-				int len_acgt = mat + mcg;
-				vec_x[space_size1] = (double)mcg / len_acgt;
-				GetSost(d, 2, 16, dic);
-				double mocf[2];
-				mocf[0] = (double)mat / len_acgt;
-				mocf[1] = vec_x[space_size1];
-				double dexp[3];// di  0aa/tt 1ac/gt 2ag/ct 3at 4ca/tg 5cc/gg 6cg 7ga/tc 8gc 9ta .., popolam 012 457
-				dexp[0] = mocf[0] * mocf[0] / 4;
-				dexp[1] = mocf[0] * mocf[1] / 4;
-				dexp[2] = mocf[1] * mocf[1] / 4;
-				int len_acgt1 = len_acgt - 1;
-				if (ndity == 10)
+				attempt++;		
+				char dmin[SEQLEN];
+				int dic[16], nten[10];
+				strncpy(dmin, d, len_min);
+				dmin[len_min] = '\0';
+				GetSost(dmin, 2, 16, dic);
+				nten[0] = dic[0] + dic[15];//aa/tt
+				nten[1] = dic[1] + dic[11];//ac/gt
+				nten[2] = dic[2] + dic[7];//ag/ct
+				nten[3] = dic[3];          //at
+				nten[4] = dic[4] + dic[14];//ca/gt
+				nten[5] = dic[5] + dic[10];//cc/gg
+				nten[6] = dic[6];          //cg
+				nten[7] = dic[8] + dic[13];//ga/tc
+				nten[8] = dic[9];          //gc
+				nten[9] = dic[12];         //ta		
+				int nat1 = 0, ncg1 = 0, len_acgt1 = 0, len_acgt_m1 = 0;
+				double fcgcur_min = 0, fcgcur_max = 1;
 				{
-					vec_x[0] = (double)(dic[0] + dic[15]) / len_acgt1 / dexp[0] / 2; //0aa/tt
-					vec_x[1] = (double)(dic[1] + dic[11]) / len_acgt1 / dexp[1] / 2;//1ac/gt
-					vec_x[2] = (double)(dic[2] + dic[7]) / len_acgt1 / dexp[1] / 2;//ag/ct
-					vec_x[3] = (double)dic[3] / len_acgt1 / dexp[0];//at
-					vec_x[4] = (double)(dic[4] + dic[14]) / len_acgt1 / dexp[1] / 2;//ca/gt
-					vec_x[5] = (double)(dic[5] + dic[10]) / len_acgt1 / dexp[2] / 2;//cc/gg
-					vec_x[6] = (double)dic[6] / len_acgt1 / dexp[2];//cg
-					vec_x[7] = (double)(dic[8] + dic[13]) / len_acgt1 / dexp[1] / 2;//ga/tc
-					vec_x[8] = (double)dic[9] / len_acgt1 / dexp[2];//gc
-					vec_x[9] = (double)dic[12] / len_acgt1 / dexp[0];//ta				
+					int nat = 0, ncg = 0;
+					for (i = 0; i < len_min; i++)
+					{
+						if (d[i] == 'A' || d[i] == 'T')nat++;
+						else if (d[i] == 'C' || d[i] == 'G')ncg++;
+					}
+					double fcgcur_1 = (double)ncg / (nat + ncg);
+					nat1 = nat, ncg1 = ncg, len_acgt1 = nat + ncg;
+					for (i = len_min; i < len_max; i++)
+					{
+						if (d[i] == 'A' || d[i] == 'T')nat++;
+						else if (d[i] == 'C' || d[i] == 'G')ncg++;
+					}
+					double fcgcur_2 = (double)ncg / (nat + ncg);
+					fcgcur_min = Min(fcgcur_1, fcgcur_2);
+					fcgcur_max = Max(fcgcur_1, fcgcur_2);
+					fcgcur_min -= mono_prec;
+					fcgcur_max += mono_prec;
+					if (fcgcur_min < 0)fcgcur_min = 0;
+					if (fcgcur_max > 1)fcgcur_max = 1;
 				}
-				else
-				{
-					if (ndity == 1)
-					{
-						vec_x[0] = (double)dic[6] / len_acgt1 / dexp[2];
-					}
-					else
-					{
-						vec_x[0] = (double)dic[3] / len_acgt1 / dexp[0];
-						vec_x[1] = (double)dic[6] / len_acgt1 / dexp[2];
-						vec_x[2] = (double)dic[8] / len_acgt1 / dexp[2];
-						vec_x[3] = (double)dic[9] / len_acgt1 / dexp[0];
-					}
-				}				
-				/*if (attempt > 800)//correction
-				{
-					printf("VecP0\t");
-					for (i = 0; i < space_size; i++)printf("%f", vec_up[0][i]);
-					printf("\n");
-					printf("VecX\t");
-					for (i = 0; i < space_size; i++)printf("%f", vec_x[i]);
-					printf("\n");
-				}*/
-				int ibest = -1;
-				int ib_cou = 0;
+				int done = 0;
+				double mono_dif = 1, fcgcur_here = 0;
+				int i_best = -1;
+				int nat_here = nat1, ncg_here = ncg1;				
+				double dexp[3] = { 1,1,1 };// di  0aa/tt 1ac/gt 2ag/ct 3at 4ca/tg 5cc/gg 6cg 7ga/tc 8gc 9ta
 				double rmj_min = thr_md_up;
 				for (i = 0; i < nseq; i++)
 				{
-					if (sort[i].hei == height)continue;
-					double rm_j = 0;
-					for (k = 0; k < space_size; k++)vec_dif[k] = vec_x[k] - vec_up[i][k];
-					for (k = 0; k < space_size; k++)
+					if (sort[i].hei >= height)continue;
+					if (sort[i].fcg < fcgcur_min || sort[i].fcg > fcgcur_max)continue;
+					int dif_len = sort[i].len - len_acgt1;					
+					for (j = 0; j < dif_len; j++)
 					{
-						double buf = 0;
-						for (j = 0; j < space_size; j++)buf += uw_up[k][j] * vec_dif[j];
-						rm_j += buf * vec_dif[k];
+						int j1 = len_acgt1 + j;
+						int j0 = j1 - 1;
+						//if (d[j1] == 'A' || d[j1] == 'T')nat1++;
+						//else if (d[j1] == 'C' || d[j1] == 'G')ncg1++;
+						switch (d[j0])
+						{
+						case 'A': 
+						{							
+							switch (d[j1])
+							{
+							case 'A': {
+								nten[0]++; nat1++;
+								break;
+							}
+							case 'C': {
+								nten[1]++; ncg1++;
+								break;
+							}
+							case 'G': {
+								nten[2]++; ncg1++;
+								break;
+							}
+							case 'T': {
+								nten[3]++; nat1++;
+								break;
+							}
+							default: {
+								puts("It is impossible!");
+								exit(1);
+							}														
+							}
+							break;
+						}//A
+						case 'C': 
+						{							
+							switch (d[j1])
+							{
+							case 'A': {
+								nten[4]++; nat1++;
+								break;
+							}
+							case 'C': {
+								nten[5]++; ncg1++;
+								break;
+							}
+							case 'G': {
+								nten[6]++; ncg1++;
+								break;
+							}
+							case 'T': {
+								nten[2]++; nat1++;
+								break;
+							}
+							default: {
+								puts("It is impossible!");
+								exit(1);
+							}							 
+							}
+							break;
+						}//C
+						case 'G': 
+						{
+							ncg1++;
+							switch (d[j1])
+							{
+							case 'A': {
+								nten[7]++; nat1++;
+								break;
+							}
+							case 'C': {
+								nten[8]++; ncg1++;
+								break;
+							}
+							case 'G': {
+								nten[5]++; ncg1++;
+								break;
+							}
+							case 'T': {
+								nten[1]++; nat1++;
+								break;
+							}
+							default: {
+								puts("It is impossible!");
+								exit(1);
+							}							
+							}
+							break;
+						}//G
+						case 'T': {
+							nat1++;
+							switch (d[j1])
+							{
+							case 'A': {
+								nten[9]++; nat1++;
+								break;
+							}
+							case 'C': {
+								nten[7]++; ncg1++;
+								break;
+							}
+							case 'G': {
+								nten[4]++; ncg1++;
+								break;
+							}
+							case 'T': {
+								nten[0]++; nat1++;
+								break;
+							}
+							default: {
+								puts("It is impossible!");
+								exit(1);
+							}							
+							}
+							break;
+						}//T
+						default: {
+							puts("It is impossible!");
+							exit(1);
+						}//default
+						}//end switch
 					}
-					rm_j = sqrt(rm_j);
-					if (rm_j < rmj_min)
+					len_acgt1 = nat1 + ncg1;					
+					fcgcur_here = (double)ncg1 / len_acgt1;
+					len_acgt_m1 = len_acgt1 - 1;
+					mono_dif = fabs(fcgcur_here - sort[i].fcg);
+					if (mono_dif < mono_prec)
 					{
-						ibest = i;
-						rmj_min = rm_j;
-						ib_cou++;
-						//if(attempt > 800)printf("%d\t%d\t%f\n", i, ib_cou, rmj_min);//correction
+						double mocf[2];
+						mocf[0] = (double)nat1 / len_acgt1;
+						mocf[1] = fcgcur_here;						
+						dexp[0] = mocf[0] * mocf[0] / 4;
+						dexp[1] = mocf[0] * mocf[1] / 4;
+						dexp[2] = mocf[1] * mocf[1] / 4;						
+						vec_x[space_size1] = fcgcur_here;
+						if (ndity == 10)
+						{
+							vec_x[0] = (double)nten[0] / len_acgt_m1 / dexp[0] / 2; //0aa/tt
+							vec_x[1] = (double)nten[1] / len_acgt_m1 / dexp[1] / 2;//1ac/gt
+							vec_x[2] = (double)nten[2] / len_acgt_m1 / dexp[1] / 2;//ag/ct
+							vec_x[3] = (double)nten[3] / len_acgt_m1 / dexp[0];//at
+							vec_x[4] = (double)nten[4] / len_acgt_m1 / dexp[1] / 2;//ca/gt
+							vec_x[5] = (double)nten[5] / len_acgt_m1 / dexp[2] / 2;//cc/gg
+							vec_x[6] = (double)nten[6] / len_acgt_m1 / dexp[2];//cg
+							vec_x[7] = (double)nten[7] / len_acgt_m1 / dexp[1] / 2;//ga/tc
+							vec_x[8] = (double)nten[8] / len_acgt_m1 / dexp[2];//gc
+							vec_x[9] = (double)nten[9] / len_acgt_m1 / dexp[0];//ta				
+						}
+						else
+						{
+							if (ndity == 1)
+							{
+								vec_x[0] = (double)nten[6] / len_acgt_m1 / dexp[2];
+							}
+							else
+							{
+								vec_x[0] = (double)nten[3] / len_acgt_m1 / dexp[0];
+								vec_x[1] = (double)nten[6] / len_acgt_m1 / dexp[2];
+								vec_x[2] = (double)nten[8] / len_acgt_m1 / dexp[2];
+								vec_x[3] = (double)nten[9] / len_acgt_m1 / dexp[0];
+							}
+						}
+						double rm_j = 0;
+						for (k = 0; k < space_size; k++)vec_dif[k] = vec_x[k] - vec_up[i][k];
+						for (k = 0; k < space_size; k++)
+						{
+							double buf = 0;
+							for (j = 0; j < space_size; j++)buf += uw_up[k][j] * vec_dif[j];
+							rm_j += buf * vec_dif[k];
+						}
+						rm_j = sqrt(rm_j);
+						if (rm_j < thr_md_up)
+						{
+							rmj_min = rm_j;
+							i_best = i;
+							break;
+						}
 					}
-				}
-				/*if (attempt > 800)//correction
-				{					
-					printf("Ibest %d Ib_cou %d RMJmin %f\n",ibest,ib_cou,rmj_min);
-				}
-				if (attempt > 900)exit(1);*/
-				if (ib_cou > 0)
+				}				
+				if (i_best != -1)
 				{
 					int gom = 0;
+					char d1[SEQLEN];
+					strncpy(d1, d, sort[i_best].len);
+					d1[sort[i_best].len] = '\0';
 					int win_gomol2 = win_gomol / 2;
 					for (i = 0; i < nseq; i++)
 					{
@@ -1299,7 +1451,7 @@ int main(int argc, char* argv[])
 						{
 							for (j = 0; j < jmax; j += win_gomol2)
 							{
-								if (strncmp(d, &peak_real[k][i][j], win_gomol) == 0)
+								if (strncmp(d1, &peak_real[k][i][j], win_gomol) == 0)
 								{
 									gom = 1;
 									break;
@@ -1315,16 +1467,11 @@ int main(int argc, char* argv[])
 					}
 					else
 					{
-						sort[ibest].hei++;
+						sort[i_best].hei++;
 						found_backs++;
-					//	if(attempt > 800)printf("Found %d\tAttempt %d\tpeak_%d_seq_%d chr%s %d %d RM_%f\n", found_backs, attempt, ibest, sort[ibest].hei, name_chr[chr_z], rb, rb + seqb_len, rmj_min);//correction
-						/*if (found_backs == nseqb)
-						{
-							int yy = 0;
-						}*/						
-						fprintf(out_fas, ">peak_%d_seq_%d\tchr%s\t%d\t%d\tRM_%f\n", ibest, sort[ibest].hei, name_chr[chr_z], rb, rb + seqb_len, rmj_min);
-						fprintf(out_fas, "%s\n", d);
-						fprintf(out_bed, "chr%s\t%d\t%d\n", name_chr[chr_z], rb, rb + seqb_len);
+						fprintf(out_fas, ">peak_%d_seq_%d\tchr%s\t%d\t%d\tRM_%f\n", sort[i_best].num, sort[i_best].hei, name_chr[chr_z], rb, rb + sort[i_best].len, rmj_min);
+						fprintf(out_fas, "%s\n", d1);
+						fprintf(out_bed, "chr%s\t%d\t%d\n", name_chr[chr_z], rb, rb + sort[i_best].len);
 						{
 							double valx = vec_x[space_size1];
 							if (valx == 0)
@@ -1348,16 +1495,16 @@ int main(int argc, char* argv[])
 							}
 						}
 						double valx[TEN];
-						valx[0] = (double)(dic[0] + dic[15]) / len_acgt1 / dexp[0] / 2; //0aa/tt
-						valx[1] = (double)(dic[1] + dic[11]) / len_acgt1 / dexp[1] / 2;//1ac/gt
-						valx[2] = (double)(dic[2] + dic[7]) / len_acgt1 / dexp[1] / 2;//ag/ct
-						valx[3] = (double)dic[3] / len_acgt1 / dexp[0];//at
-						valx[4] = (double)(dic[4] + dic[14]) / len_acgt1 / dexp[1] / 2;//ca/gt
-						valx[5] = (double)(dic[5] + dic[10]) / len_acgt1 / dexp[2] / 2;//cc/gg
-						valx[6] = (double)dic[6] / len_acgt1 / dexp[2];//cg
-						valx[7] = (double)(dic[8] + dic[13]) / len_acgt1 / dexp[1] / 2;//ga/tc
-						valx[8] = (double)dic[9] / len_acgt1 / dexp[2];//gc
-						valx[9] = (double)dic[12] / len_acgt1 / dexp[0];//ta				
+						valx[0] = (double)nten[0] / len_acgt_m1 / dexp[0] / 2; //0aa/tt
+						valx[1] = (double)nten[1] / len_acgt_m1 / dexp[1] / 2;//1ac/gt
+						valx[2] = (double)nten[2] / len_acgt_m1 / dexp[1] / 2;//ag/ct
+						valx[3] = (double)nten[3] / len_acgt_m1 / dexp[0];//at
+						valx[4] = (double)nten[4] / len_acgt_m1 / dexp[1] / 2;//ca/gt
+						valx[5] = (double)nten[5] / len_acgt_m1 / dexp[2] / 2;//cc/gg
+						valx[6] = (double)nten[6] / len_acgt_m1 / dexp[2];//cg
+						valx[7] = (double)nten[7] / len_acgt_m1 / dexp[1] / 2;//ga/tc
+						valx[8] = (double)nten[8] / len_acgt_m1 / dexp[2];//gc
+						valx[9] = (double)nten[9] / len_acgt_m1 / dexp[0];//ta				
 						//printf("Di");
 						for (k = 0; k < TEN; k++)
 						{
@@ -1381,22 +1528,35 @@ int main(int argc, char* argv[])
 								//	printf("\t%d",jk);
 								fr_all_backd[k][jk]++;
 							}
-						}
-						if (found_backs < nseqb)
-						{
-							do
-							{
-								t++;
-								if (t == nseq)
-								{
-									cycle++;
-									t = 0;
-								}
-							} while (sort[t].hei == height);
-						}
+						}						
 						if (found_backs == nseqb)
 						{
 							sprintf(message, "All %d sequences are found", found_backs);
+						}
+						else
+						{
+							if (found_backs % found_bacs_step == 0)
+							{
+								if (len_back == 0)
+								{
+									for (i = 0; i < nseq; i++)
+									{
+										if (sort[i].hei < height)
+										{
+											len_min = sort[i].len;
+											break;
+										}
+									}
+									for (i = nseq - 1; i >= 0; i--)
+									{
+										if (sort[i].hei < height)
+										{
+											len_max = sort[i].len;
+											break;
+										}
+									}
+								}
+							}
 						}
 					}
 				}
@@ -1407,45 +1567,45 @@ int main(int argc, char* argv[])
 					{
 						if (sort[i].hei <= 5)zero_peaks[sort[i].hei]++;
 					}							
-					int dfound_backs = found_backs - found_backs_pre;
+					int dfound_backs1 = found_backs - found_backs_pre1;
 					int sco_thr_redone1 = sco_thr_prev;
-					if (dfound_backs >= 100)
+					if (dfound_backs1 >= 100)
 					{
 						sco_thr_redone1 += dsco_thr_prev;
 					}
 					else
 					{
-						if (dfound_backs >= 50)
+						if (dfound_backs1 >= 50)
 						{
 							sco_thr_redone1 += 2 * dsco_thr_prev;
 						}
 						else
 						{
-							if (dfound_backs >= 10)
+							if (dfound_backs1 >= 10)
 							{
 								sco_thr_redone1 += 3 * dsco_thr_prev;
 							}
 							else
 							{
-								if (dfound_backs >= 5)
+								if (dfound_backs1 >= 5)
 								{
 									sco_thr_redone1 += 6 * dsco_thr_prev;
 								}
 								else
 								{
-									if (dfound_backs >= 2)
+									if (dfound_backs1 >= 2)
 									{
 										sco_thr_redone1 += 10 * dsco_thr_prev;										
 									}
 									else
 									{
-										if (dfound_backs >= 1)
+										if (dfound_backs1 >= 1)
 										{
-											sco_thr_redone1 += 15 * dsco_thr_prev;
+											sco_thr_redone1 += 20 * dsco_thr_prev;
 										}
 										else
 										{
-											sco_thr_redone1 += 20 * dsco_thr_prev;
+											sco_thr_redone1 += 30 * dsco_thr_prev;
 										}
 									}
 								}
@@ -1468,18 +1628,23 @@ int main(int argc, char* argv[])
 					printf("Occupied01.. %% ");
 					thr_md_up_prev = thr_md_up;
 					sco_thr_prev = sco_thr_redone;
-					for (i = 0; i < height + 1; i++)
+					int hei1 = Min(height, 5);
+					hei1++;
+					printf("%.2f", 100 * (double)zero_peaks[0] / nseq);
+					for (i = 1; i < hei1; i++)
 					{
+						printf(",");
 						printf("%.2f", 100 * (double)zero_peaks[i] / nseq);
-						if (i != height)printf(",");
 					}
-					printf("\tCompleted %% %.2f\tCyc%d", 100 * fr_completed, cycle);//Homol %d\t  gomol,	
+					printf("\tCompleted %% %.2f", 100 * fr_completed);//Homol %d\t  gomol	
+					found_backs_pre1 = found_backs;
 					if (attempt % big_step2 == 0)
 					{										
 						double sucrate = (double)found_backs / attempt;
-						sucrate_dif = (double)(dfound_backs) / (attempt - attempt_pre);
-						printf("\tBigCyc %d found,%d attempts\tSucRate(Abs,100Dif) %% %.2f,%.2f", found_backs - found_backs_pre, big_step2, 100 * sucrate, 10000 * sucrate_dif);						
-						found_backs_pre = found_backs;
+						int dfound_backs2 = found_backs - found_backs_pre2;
+						sucrate_dif = (double)(dfound_backs2) / (attempt - attempt_pre);
+						printf("\tBigCyc %d found,%d attempts\tSucRate(Abs,100Dif) %% %.2f,%.2f", found_backs - found_backs_pre2, big_step2, 100 * sucrate, 10000 * sucrate_dif);						
+						found_backs_pre2 = found_backs;
 						attempt_pre = attempt;
 						if (sucrate_dif < sucrate_dif_thr)
 						{
