@@ -1,10 +1,9 @@
 #!/usr/bin/perl
 use 5.8.1; use strict; use warnings; 
 
-my ($cmd, $path_exe, $path_in, $path_bed, $path_out, $black_or_white, $check_overlap, $prepare_genome, $genome, $genome_fa);
-my ($bed_list_file_old, $bed_list_file_new, $bed_list_file, $bed_chipseq_file_old, $bed_chipseq_file_new, $bed_chipseq_file, $file_overlap_sta);
-my ($bed_list_file_sorted, $bed_list_file_sorted_no_over, $bedext, $chr, $backext, $faext,$bederr, $noovext, $len_back);
-my ($gb_fold, $gb_at, $gb_limit, $gb_done, $gb_ext1, $gb_ext2, $gb_ext3, $gb_ext4, $gb_ext5);
+my ($cmd, $path_exe, $path_in, $path_bed, $path_out, $genome_fa, $prepare_genome, $bed_list_file, $black_or_white, $check_overlap, $bed_chipseq_file, $len_back, $genome, $gb_fold, $gb_at, $gb_limit, $gb_done, $gb_att_per_one);
+my ($bedext, $faext, $chr, $backext, $noovext, $bederr, $gb_ext1, $gb_ext2, $gb_ext3, $file_overlap_sta);
+my ($bed_list_file_sorted, $bed_list_file_old, $bed_list_file_new, $bed_chipseq_file_old, $bed_chipseq_file_new, $bed_list_file_sorted_no_over);
 
 if(scalar(@ARGV)==0){ die "Wrong arguments!";}
 
@@ -23,9 +22,10 @@ $genome=             $ARGV[11]; # genome, hg38 mm10 rn6 zf11 dm6 ce235 sc64 sch2
 $gb_fold=            $ARGV[12]; # number of found background sequences per one foreground sequence, (default value 5)
 $gb_at=              $ARGV[13]; # deviation of the A/T nucleotide content of a background sequence from that for a foreground sequence, (default value 0.01)
 $gb_limit=           $ARGV[14]; # if a given number of attempts Na to find any background sequence is unsuccessful, then the algorithm is exited (default value 50000)
-$gb_done=            $ARGV[15]; # the fraction of completely processed input sequences allowing to stop calculations (default value 0.99)
+$gb_done=            $ARGV[15]; # the fraction of completely processed input sequences allowing to stop calculations (default value 1)
+$gb_att_per_one=     $ARGV[16];# no. of attempts to check success rate of found sequences. It is used to calculate SuccessRate  = (found_seq - found_seq_pre) / (attempts - attempts_pre) (default value 500000)
 
-$bedext = ".bed", $faext = ".fa", $chr = "chr", $backext = "_gb", $noovext = "_no_over_", $bederr = "bed_errors.txt", $gb_ext1 = ".outm", $gb_ext2 = ".outd", $gb_ext3 = ".outm_one", $gb_ext4 = ".outd_one", $gb_ext5 = ".outlog";
+$bedext = ".bed", $faext = ".fa", $chr = "chr", $backext = "_gb", $noovext = "_no_over_", $bederr = "bed_errors.txt", $gb_ext1 = ".outm", $gb_ext2 = ".outd", $gb_ext3 = ".outlog";
 $file_overlap_sta = "area_self_overlap.txt";
 
 if($black_or_white == 1){
