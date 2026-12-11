@@ -929,9 +929,10 @@ int main(int argc, char* argv[])
 				if (fcgcur_max > 1)fcgcur_max = 1;
 			}
 			int done = 0;
-			double mono_dif = 1, fcgcur_here = 0;
+			double fcgcur_here = 0, mono_dif_best = 1;
 			int i_best = -1;
 			int nat_here = nat1, ncg_here = ncg1;
+			int ib_cou = 0;
 			for (i = 0; i < nseq; i++)
 			{
 				if (sort[i].hei >= height)continue;
@@ -945,15 +946,21 @@ int main(int argc, char* argv[])
 				}
 				len_acgt1 = nat1 + ncg1;
 				fcgcur_here = (double)ncg1 / len_acgt1;
-				mono_dif = fabs(fcgcur_here - sort[i].fcg);
-				if (mono_dif < mono_prec)
+				double mono_dif = fabs(fcgcur_here - sort[i].fcg);
+				if (mono_dif < mono_dif_best)
 				{
+					mono_dif_best = mono_dif;
 					i_best = i;
-					break;
+					ib_cou++;
+					//break;
 				}
 			}
-			if (i_best != -1)
+			if (i_best != -1 && mono_dif_best < mono_prec)
 			{
+				if (ib_cou > 1)
+				{
+					int yy = 0;
+				}
 				char d1[SEQLEN];
 				strncpy(d1, d, sort[i_best].len);
 				d1[sort[i_best].len] = '\0';
@@ -983,7 +990,7 @@ int main(int argc, char* argv[])
 				else
 				{
 					sort[i_best].hei++;
-					fprintf(out_fas, ">peak_%d_seq_%d\tchr%s\t%d\t%d\tMo_%f\n", sort[i_best].num, sort[i_best].hei, name_chr[chr_z], rb, rb + sort[i_best].len, mono_dif);
+					fprintf(out_fas, ">peak_%d_seq_%d\tchr%s\t%d\t%d\tMo_%f\n", sort[i_best].num, sort[i_best].hei, name_chr[chr_z], rb, rb + sort[i_best].len, mono_dif_best);
 					fprintf(out_fas, "%s\n", d1);
 					fprintf(out_bed, "chr%s\t%d\t%d\n", name_chr[chr_z], rb, rb + sort[i_best].len);
 					done = 1;

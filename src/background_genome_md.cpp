@@ -622,14 +622,14 @@ int main(int argc, char* argv[])
 		printf("Default size %f is accepted!", fraction_positive_dist);
 		//exit(1);
 	}
-	int big_step1 = big_step2 / 20;	// big_step1 = 25000, big_step2 = 20*big_step1 = 500000 default
-	if (big_step1 < 25000)
+	int big_step1 = big_step2 / 50;	// big_step1 = 25000, big_step2 = 20*big_step1 = 500000 default
+	/*if (big_step1 < 25000)
 	{
 		printf("No. of attempts to check success rate of found sequences %d is too small!", big_step2);
 		big_step1 = 25000, big_step2 = 20 * big_step1;
 		printf("Default size %d is accepted!", big_step2);
 		//exit(1);
-	}
+	}*/
 	if (attepmt_per_one_seq < 20000)
 	{
 		printf("Total number of attempts per one sequence %d is too small!", attepmt_per_one_seq);
@@ -1252,6 +1252,7 @@ int main(int argc, char* argv[])
 				int nat_here = nat1, ncg_here = ncg1;				
 				double dexp[3] = { 1,1,1 };// di  0aa/tt 1ac/gt 2ag/ct 3at 4ca/tg 5cc/gg 6cg 7ga/tc 8gc 9ta
 				double rmj_min = thr_md_up;
+				int ib_cou = 0;
 				for (i = 0; i < nseq; i++)
 				{
 					if (sort[i].hei >= height)continue;
@@ -1395,8 +1396,8 @@ int main(int argc, char* argv[])
 						vec_x[space_size1] = fcgcur_here;
 						if (ndity == 10)
 						{
-							vec_x[0] = (double)nten[0] / len_acgt_m1 / dexp[0] / 2; //0aa/tt
-							vec_x[1] = (double)nten[1] / len_acgt_m1 / dexp[1] / 2;//1ac/gt
+							vec_x[0] = (double)nten[0] / len_acgt_m1 / dexp[0] / 2; //aa/tt
+							vec_x[1] = (double)nten[1] / len_acgt_m1 / dexp[1] / 2;//ac/gt
 							vec_x[2] = (double)nten[2] / len_acgt_m1 / dexp[1] / 2;//ag/ct
 							vec_x[3] = (double)nten[3] / len_acgt_m1 / dexp[0];//at
 							vec_x[4] = (double)nten[4] / len_acgt_m1 / dexp[1] / 2;//ca/gt
@@ -1433,12 +1434,17 @@ int main(int argc, char* argv[])
 						{
 							rmj_min = rm_j;
 							i_best = i;
-							break;
+							ib_cou++;
+							//break;
 						}
 					}
 				}				
 				if (i_best != -1)
 				{
+					if (ib_cou > 1)
+					{
+						int yy = 0;
+					}
 					int gom = 0;
 					char d1[SEQLEN];
 					strncpy(d1, d, sort[i_best].len);
@@ -1569,27 +1575,27 @@ int main(int argc, char* argv[])
 					}							
 					int dfound_backs1 = found_backs - found_backs_pre1;
 					int sco_thr_redone1 = sco_thr_prev;
-					if (dfound_backs1 >= 100)
+					if (dfound_backs1 >= 25)
 					{
 						sco_thr_redone1 += dsco_thr_prev;
 					}
 					else
 					{
-						if (dfound_backs1 >= 50)
+						if (dfound_backs1 >= 10)
 						{
 							sco_thr_redone1 += 2 * dsco_thr_prev;
 						}
 						else
 						{
-							if (dfound_backs1 >= 10)
+							if (dfound_backs1 >= 5)
 							{
-								sco_thr_redone1 += 3 * dsco_thr_prev;
+								sco_thr_redone1 += 4 * dsco_thr_prev;
 							}
 							else
 							{
-								if (dfound_backs1 >= 5)
+								if (dfound_backs1 >= 3)
 								{
-									sco_thr_redone1 += 6 * dsco_thr_prev;
+									sco_thr_redone1 += 7 * dsco_thr_prev;
 								}
 								else
 								{
@@ -1605,7 +1611,7 @@ int main(int argc, char* argv[])
 										}
 										else
 										{
-											sco_thr_redone1 += 30 * dsco_thr_prev;
+											sco_thr_redone1 += 40 * dsco_thr_prev;
 										}
 									}
 								}
