@@ -56,5 +56,7 @@ $cmd= "$path_exe/background_genome_mono.exe ${path_in} ${path_out}${chipseq_file
 print "$cmd\n";
 system $cmd;
 
-# puts("Sintax: 1 path_genome 2file in_fa, 3file out_fa 4int height 5double mono prec 6int back_iter 7char genome (hg38 mm10 rn6 zf11 dm6 ce235 sc64 sch294 at10 gm21 zm73 mp61)");
-# puts("8double stop_fraction 9int sequence_length (the same OR (>0 && <3000) 10,11file_out (mono-, di-) x (forground_vs_background, statistics) 12file_out log 13int big_step max number of attepmts without success");
+# Sintax background_genome_mono.exe: 1 path_genome 2file in_fa, 3file out_fa 4char genome (hg38 mm10 rn6 zf11 dm6 ce235 sc64 sch294 at10 gm21 zm73 mp61)");
+# 5int height 6int max no. of attempts per one sequence 7int sequence_length (the same OR (>0 && <3000) 8int big_step max number of attepmts without success");
+# 9double mono_precision 10double stop_fraction 11,12 (mono-, di-) x (forground_vs_background, statistics) 13file_out log");
+
