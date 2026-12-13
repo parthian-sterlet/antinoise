@@ -16,8 +16,8 @@ $len_back=           $ARGV[6]; # 0 means exact correspondence between forground 
 $genome=             $ARGV[7]; # genome, hg38 mm10 rn6 zf11 dm6 ce235 sc64 sch294 at10 gm21 zm73 mp61
 $gb_fold=            $ARGV[8]; # number of found background sequences per one foreground sequence, (default value 5)
 $gb_perc=            $ARGV[9]; # maximal percentiile fraction of Mahalanobis Distnace distribution for positive sequences from their average (default value 0.95)
-$gb_limit=           $ARGV[10];# total number of attempts per one sequence (default value 20000)
-$gb_done=            $ARGV[11];# the fraction of completely processed input sequences allowing to stop calculations (default value 0.99)
+$gb_limit=           $ARGV[10];# number of attempts per one sequence (default value 20000)
+$gb_done=            $ARGV[11];# fraction of completely processed input sequences allowing to stop calculations (default value 0.99)
 $gb_att_per_one=     $ARGV[12];# no. of attempts to check success rate of found sequences. It is used to calculate SuccessRate  = (found_seq - found_seq_pre) / (attempts - attempts_pre)
 $din_type=           $ARGV[13];# type of dinucleotide statistics, allowed values of 1, 4 and 10 respect {CG}, {CG,GC,AT,TA}, {all ten}
 
@@ -50,10 +50,12 @@ else{
 $faext = $bed_or_fasta;
 }
 
-$cmd= "$path_exe/background_genome_md.exe ${path_in} ${path_out}${chipseq_file}${faext} ${path_out}${chipseq_file}${backext} ${gb_fold} ${gb_perc} ${gb_limit} ${genome} ${gb_done} ${len_back} ${path_out}${chipseq_file}${gb_ext1} ${path_out}${chipseq_file}${gb_ext2} ${path_out}${chipseq_file}${gb_ext3} ${gb_att_per_one} ${din_type}";
+$cmd= "$path_exe/background_genome_md.exe ${path_in} ${path_out}${chipseq_file}${faext} ${path_out}${chipseq_file}${backext} ${gb_fold} ${gb_perc} ${gb_limit} ${genome} ${len_back} ${gb_att_per_one} ${gb_done} ${din_type} ${path_out}${chipseq_file}${gb_ext1} ${path_out}${chipseq_file}${gb_ext2} ${path_out}${chipseq_file}${gb_ext3}";
 print "$cmd\n";
 system $cmd;
 
-# Sintax: 1 path_genome 2file in_fa, 3file out_fa 4int height 5double fraction of distribution(positive sequences) 6int max attempt per one sequence
-# 7char genome (hg38 mm10 rn6 zf11 dm6 ce235 sc64 sch294 at10 gm21 zm73 mp61) 8double stop_fraction 9int sequence_length (the same OR (>0 && <3000)
-# 10,11file_out (mono-, di-) x (forground_vs_background, statistics) 12file_out log 13int big_step max number of attepmts without success 14#dinucleotide types {1CG 4AT,TA,CG,GC 10All10}
+#Sintax: 1 path_genome 2file in_fa, 3file out_fa 4int height 5double mono prec 6int max attempt per one sequence");
+#7char genome (hg38 mm10 rn6 zf11 dm6 ce235 sc64 sch294 at10 gm21 zm73 mp61) 8double stop_fraction 9int sequence_length (the same OR (>0 && <3000)");
+#10int big_step max number of attepmts without success 11#dinucleotide types {1CG 4AT,TA,CG,GC 10All10} 12double fraction of distribution(positive sequences)");
+#13,14file_out (mono-, di-) x (forground_vs_background, statistics) 15file_out log");
+
