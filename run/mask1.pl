@@ -17,13 +17,13 @@ $bed_list_file=      $ARGV[6]; # BED file, blacklisted or whitellisted regions
 $black_or_white=     $ARGV[7]; # -1 = blacklist, 1 = whitelist
 $check_overlap=      $ARGV[8]; # check self-overlaps in blacklist or whitelist files
 $bed_chipseq_file=   $ARGV[9]; # BED file tested, without extention ".bed"
-$len_back=           $ARGV[10]; # 0 means exact correspondence between forground and background, ny other value greater than zero will set the length of sequences in the background set 
-$genome=             $ARGV[11]; # genome, hg38 mm10 rn6 zf11 dm6 ce235 sc64 sch294 at10 gm21 zm73 mp61
-$gb_fold=            $ARGV[12]; # number of found background sequences per one foreground sequence, (default value 5)
-$gb_at=              $ARGV[13]; # deviation of the A/T nucleotide content of a background sequence from that for a foreground sequence, (default value 0.01)
-$gb_limit=           $ARGV[14]; # if a given number of attempts Na to find any background sequence is unsuccessful, then the algorithm is exited (default value 50000)
-$gb_done=            $ARGV[15]; # the fraction of completely processed input sequences allowing to stop calculations (default value 1)
-$gb_att_per_one=     $ARGV[16];# no. of attempts to check success rate of found sequences. It is used to calculate SuccessRate  = (found_seq - found_seq_pre) / (attempts - attempts_pre) (default value 500000)
+$genome=             $ARGV[10]; # genome, hg38 mm10 rn6 zf11 dm6 ce235 sc64 sch294 at10 gm21 zm73 mp61
+$gb_fold=            $ARGV[11]; # number of found background sequences per one foreground sequence, (default value 5)
+$gb_limit=           $ARGV[12]; # if a given number of attempts Na to find any background sequence is unsuccessful, then the algorithm is exited (default value 50000)
+$len_back=           $ARGV[13]; # 0 means exact correspondence between forground and background, ny other value greater than zero will set the length of sequences in the background set 
+$gb_att_per_one=     $ARGV[14];# no. of attempts to check success rate of found sequences. It is used to calculate SuccessRate  = (found_seq - found_seq_pre) / (attempts - attempts_pre) (default value 500000)
+$gb_mono=            $ARGV[15]; # deviation of the G/C nucleotide content of a background sequence from that for a foreground sequence, (default value 0.01)
+$gb_done=            $ARGV[16]; # the fraction of completely processed input sequences allowing to stop calculations (default value 1)
 
 $bedext = ".bed", $faext = ".fa", $chr = "chr", $backext = "_gb", $noovext = "_no_over_", $bederr = "bed_errors.txt", $gb_ext1 = ".outm", $gb_ext2 = ".outd", $gb_ext3 = ".outlog";
 $file_overlap_sta = "area_self_overlap.txt";
@@ -102,9 +102,10 @@ $cmd= "$path_exe/longext_many.exe ${path_in} ${path_out}${bed_chipseq_file}${bed
 print "$cmd\n";
 system $cmd;
 
-$cmd= "$path_exe/background_genome_mono.exe ${path_out} ${path_out}${bed_chipseq_file}${faext} ${path_out}${bed_chipseq_file}${backext} ${gb_fold} ${gb_at} ${gb_limit} ${genome} ${gb_done} ${len_back} ${path_out}${bed_chipseq_file}${gb_ext1} ${path_out}${bed_chipseq_file}${gb_ext2} ${path_out}${bed_chipseq_file}${gb_ext3} ${gb_att_per_one}";
+$cmd= "$path_exe/background_genome_mono.exe ${path_out} ${path_out}${bed_chipseq_file}${faext} ${path_out}${bed_chipseq_file}${backext} ${genome} ${gb_fold} ${gb_limit} ${len_back} ${gb_att_per_one} ${gb_mono} ${gb_done} ${path_out}${bed_chipseq_file}${gb_ext1} ${path_out}${bed_chipseq_file}${gb_ext2} ${path_out}${bed_chipseq_file}${gb_ext3}";
 print "$cmd\n";
 system $cmd;
 
-# puts("Sintax: 1 path_genome 2file in_fa, 3file out_fa 4int height 5double mono prec 6int back_iter 7char genome (hg38 mm10 rn6 zf11 dm6 ce235 sc64 sch294 at10 gm21 zm73 mp61)");
-# puts("8double stop_fraction 9int sequence_length (the same OR (>0 && <3000) 10,11file_out (mono-, di-) x (forground_vs_background, statistics) 12file_out log 13int big_step max number of attepmts without success");
+#Sintax: 1 path_genome 2file in_fa, 3file out_fa 4char genome (hg38 mm10 etc.) 5int height 6int max no. of attempts per one sequence 7int sequence_length (the same OR (>0 && <3000)
+#8int big_step max number of attepmts without success 9double mono_precision 10double stop_fraction 11,12 (mono-, di-) x (forground_vs_background, statistics) 13file_out log
+
