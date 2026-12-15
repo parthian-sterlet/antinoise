@@ -1,7 +1,7 @@
 #!/usr/bin/perl
 use 5.8.1; use strict; use warnings; 
 
-my ($cmd, $path_exe, $path_in, $path_bed, $path_out, $genome_fa, $prepare_genome, $bed_list_file, $black_or_white, $check_overlap, $bed_chipseq_file, $len_back, $genome, $gb_fold, $gb_at, $gb_limit, $gb_done, $gb_att_per_one);
+my ($cmd, $path_exe, $path_in, $path_bed, $path_out, $genome_fa, $prepare_genome, $bed_list_file, $black_or_white, $check_overlap, $bed_chipseq_file, $genome, $gb_fold, $gb_limit, $len_back, $gb_att_per_one, $gb_mono, $gb_done);
 my ($bedext, $faext, $chr, $backext, $noovext, $bederr, $gb_ext1, $gb_ext2, $gb_ext3, $file_overlap_sta);
 my ($bed_list_file_sorted, $bed_list_file_old, $bed_list_file_new, $bed_chipseq_file_old, $bed_chipseq_file_new, $bed_list_file_sorted_no_over);
 
