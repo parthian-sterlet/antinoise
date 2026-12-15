@@ -411,9 +411,9 @@ int main(int argc, char* argv[])
 	FILE* out_fas, * out_bed, * in_seq[NCHR], * outm, * outd, * out_log;
 	if (argc != 14)
 	{
-		puts("Sintax: 1 path_genome 2file in_fa, 3file out_fa 4int height 5double mono prec 6int back_iter 7char genome (hg38 mm10 rn6 zf11 dm6 ce235 sc64 sch294 at10 gm21 zm73 mp61)");
-		puts("8double stop_fraction 9int sequence_length (the same OR (>0 && <3000) 10,11 (mono-, di-) x (forground_vs_background, statistics) 12file_out log");
-		puts("10,11 (mono-, di-) x (forground_vs_background, statistics) 12file_out log 13int big_step max number of attepmts without success ");
+		puts("Sintax: 1 path_genome 2file in_fa, 3file out_fa 4char genome (hg38 mm10 etc.) 5int height 6int max no. of attempts per one sequence ");
+		puts("7int sequence_length (the same OR (>0 && <3000) 8int big_step max number of attepmts without success");
+		puts("9double mono_precision 10double stop_fraction 11,12 (mono-, di-) x (forground_vs_background, statistics) 13file_out log");
 		exit(1);
 	}
 	strcpy(filesta, "chr");
@@ -430,17 +430,17 @@ int main(int argc, char* argv[])
 	strcat(fileofas, filefasext);//out_file bed
 	strcpy(fileobed, argv[3]);//out_file seq
 	strcat(fileobed, filebedext);//out_file bed
-	int height = atoi(argv[4]);
-	double mono_prec = atof(argv[5]);
-	int attepmt_per_one_seq = atoi(argv[6]);// default 20000 Total number of attempts per one sequence	= advanced options
-	strcpy(genome, argv[7]);
-	double stop_thr = atof(argv[8]);//0.99;// fraction of peaks 100% covered with height background sequences
-	int len_back = atoi(argv[9]);
-	strcpy(fileosta_mo, argv[10]);//out_file sta mono
-	strcpy(fileosta_di, argv[11]);//out_file sta di
-	strcpy(file_log, argv[12]);//out_file sta dinucl content	
-	int big_step2 = atoi(argv[13]);// default, 500000 no. of attempts to check success rate of found sequences. It is used to calculate SuccessRate  = (found_seq - found_seq_pre) / (attempts - attempts_pre) = advanced option
-
+	strcpy(genome, argv[4]);	
+	int height = atoi(argv[5]);
+	int attepmt_per_one_seq = atoi(argv[6]);// default 20000 Total number of attempts per one sequence	= advanced options		
+	int len_back = atoi(argv[7]);
+	int big_step2 = atoi(argv[8]);// default, 500000 no. of attempts to check success rate of found sequences. It is used to calculate SuccessRate  = (found_seq - found_seq_pre) / (attempts - attempts_pre) = advanced option
+	double mono_prec = atof(argv[9]);
+	double stop_thr = atof(argv[10]);//0.99;// fraction of peaks 100% covered with height background sequences	
+	strcpy(fileosta_mo, argv[11]);//out_file sta mono
+	strcpy(fileosta_di, argv[12]);//out_file sta di
+	strcpy(file_log, argv[13]);//out_file sta dinucl content	
+	
 	int big_step1 = big_step2 / 20;	// big_step1 = 25000, big_step2 = 20*big_step1 = 500000 default
 	int len_peak_max = 3000; //max_peak_length		
 	if (big_step1 < 25000)
@@ -450,27 +450,30 @@ int main(int argc, char* argv[])
 		printf("Default size %d is accepted!", big_step2);
 		//exit(1);
 	}
-	if (attepmt_per_one_seq < 20000)
+	if (attepmt_per_one_seq < 10000)
 	{
 		printf("Total number of attempts per one sequence %d is too small!", attepmt_per_one_seq);
-		attepmt_per_one_seq = 20000;
+		attepmt_per_one_seq = 10000;
 		printf("Default size %d is accepted!", attepmt_per_one_seq);
 		//exit(1);
 	}
 	if (mono_prec >= 0.1 || mono_prec <= 0)
 	{
 		printf("Mononucleotide precision %f is wrong!\n", mono_prec);
-		exit(1);
+		mono_prec = 0.01;
+		printf("Default size %f is accepted!", mono_prec);	
 	}
 	if (stop_thr > 1 || stop_thr <= 0)
 	{
 		printf("Fraction of peaks %f is wrong!\n", stop_thr);
-		exit(1);
+		stop_thr = 1;
+		printf("Default size %f is accepted!", stop_thr);		
 	}
 	if (height > 1000 || height <= 0)
 	{
 		printf("Maximal number of background sequences per one foreground sequence: %d is wrong or too large!\n", height);
-		exit(1);
+		height = 5;
+		printf("Default size %d is accepted!", height);
 	}
 	int genome_rec = 0;
 	if (strcmp(genome, "at10") == 0)
@@ -904,65 +907,73 @@ int main(int argc, char* argv[])
 			attempt++;
 			TransStrBack(d);
 			d[len_max] = '\0';
-			int nat1 = 0, ncg1 = 0, len_acgt1 = 0;
-			double fcgcur_min = 0, fcgcur_max = 1;
+			char dc[2][SEQLEN];
+			for (k = 0; k < 2; k++)
+			{
+				strncpy(dc[k], d, len_max);
+				dc[k][len_max] = '\0';
+			}
+			ComplStr(dc[1]);
+			int nat1[2] = { 0,0 }, ncg1[2] = { 0,0 }, len_acgt1[2] = { 0,0 };
+			double fcgcur_min[2] = { 0,0 }, fcgcur_max[2] = { 0,0 };
+			for (k = 0; k < 2; k++)
 			{
 				int nat = 0, ncg = 0;
 				for (i = 0; i < len_min; i++)
 				{
-					if (d[i] == 'A' || d[i] == 'T')nat++;
-					else if (d[i] == 'C' || d[i] == 'G')ncg++;
+					if (dc[k][i] == 'A' || dc[k][i] == 'T')nat++;
+					else if (dc[k][i] == 'C' || dc[k][i] == 'G')ncg++;
 				}
 				double fcgcur_1 = (double)ncg / (nat + ncg);
-				nat1 = nat, ncg1 = ncg, len_acgt1 = nat + ncg;
+				nat1[k] = nat, ncg1[k] = ncg, len_acgt1[k] = nat + ncg;
 				for (i = len_min; i < len_max; i++)
 				{
-					if (d[i] == 'A' || d[i] == 'T')nat++;
-					else if (d[i] == 'C' || d[i] == 'G')ncg++;
+					if (dc[k][i] == 'A' || dc[k][i] == 'T')nat++;
+					else if (dc[k][i] == 'C' || dc[k][i] == 'G')ncg++;
 				}
 				double fcgcur_2 = (double)ncg / (nat + ncg);
-				fcgcur_min = Min(fcgcur_1, fcgcur_2);
-				fcgcur_max = Max(fcgcur_1, fcgcur_2);
-				fcgcur_min -= mono_prec;
-				fcgcur_max += mono_prec;
-				if (fcgcur_min < 0)fcgcur_min = 0;
-				if (fcgcur_max > 1)fcgcur_max = 1;
+				fcgcur_min[k] = Min(fcgcur_1, fcgcur_2);
+				fcgcur_max[k] = Max(fcgcur_1, fcgcur_2);
+				fcgcur_min[k] -= mono_prec;
+				fcgcur_max[k] += mono_prec;
+				if (fcgcur_min[k] < 0)fcgcur_min[k] = 0;
+				if (fcgcur_max[k] > 1)fcgcur_max[k] = 1;
 			}
 			int done = 0;
-			double fcgcur_here = 0, mono_dif_best = 1;
-			int i_best = -1;
-			int nat_here = nat1, ncg_here = ncg1;
+			double fcgcur_here = 0, mono_dif_best = 1, fcgcur_here_best = 0;
+			int i_best = -1;			
+			int ori = -1;
 			int ib_cou = 0;
 			for (i = 0; i < nseq; i++)
 			{
 				if (sort[i].hei >= height)continue;
-				if (sort[i].fcg < fcgcur_min || sort[i].fcg > fcgcur_max)continue;
-				int dif_len = sort[i].len - len_acgt1;
-				for (j = 0; j < dif_len; j++)
+				for (k = 0; k < 2; k++)
 				{
-					int j1 = len_acgt1 + j;
-					if (d[j1] == 'A' || d[j1] == 'T')nat1++;
-					else if (d[j1] == 'C' || d[j1] == 'G')ncg1++;
-				}
-				len_acgt1 = nat1 + ncg1;
-				fcgcur_here = (double)ncg1 / len_acgt1;
-				double mono_dif = fabs(fcgcur_here - sort[i].fcg);
-				if (mono_dif < mono_dif_best)
-				{
-					mono_dif_best = mono_dif;
-					i_best = i;
-					ib_cou++;
-					//break;
+					if (sort[i].fcg < fcgcur_min[k] || sort[i].fcg > fcgcur_max[k])continue;
+					int dif_len = sort[i].len - len_acgt1[k];
+					for (j = 0; j < dif_len; j++)
+					{
+						int j1 = len_acgt1[k] + j;
+						if (dc[k][j1] == 'A' || dc[k][j1] == 'T')nat1[k]++;
+						else if (dc[k][j1] == 'C' || dc[k][j1] == 'G')ncg1[k]++;
+					}
+					len_acgt1[k] = nat1[k] + ncg1[k];
+					fcgcur_here = (double)ncg1[k] / len_acgt1[k];
+					double mono_dif = fabs(fcgcur_here - sort[i].fcg);
+					if (mono_dif < mono_dif_best)
+					{
+						mono_dif_best = mono_dif;
+						fcgcur_here_best = fcgcur_here;
+						i_best = i;
+						ib_cou++;						
+						ori = k;
+					}
 				}
 			}
 			if (i_best != -1 && mono_dif_best < mono_prec)
 			{
-				if (ib_cou > 1)
-				{
-					int yy = 0;
-				}
 				char d1[SEQLEN];
-				strncpy(d1, d, sort[i_best].len);
+				strncpy(d1, dc[ori], sort[i_best].len);
 				d1[sort[i_best].len] = '\0';
 				int gom = 0;
 				int win_gomol2 = win_gomol / 2;
@@ -993,12 +1004,12 @@ int main(int argc, char* argv[])
 					fprintf(out_fas, ">peak_%d_seq_%d\tchr%s\t%d\t%d\tMo_%f\n", sort[i_best].num, sort[i_best].hei, name_chr[chr_z], rb, rb + sort[i_best].len, mono_dif_best);
 					fprintf(out_fas, "%s\n", d1);
 					fprintf(out_bed, "chr%s\t%d\t%d\n", name_chr[chr_z], rb, rb + sort[i_best].len);
-					done = 1;
+					done = 1;					
 					found_backs++;
 					int jk = 0;
 					for (k = 0; k < NBIN; k++)
 					{
-						if (fcgcur_here <= val[k])
+						if (fcgcur_here_best <= val[k])
 						{
 							jk = k;
 							break;
@@ -1006,15 +1017,15 @@ int main(int argc, char* argv[])
 					}
 					fr_all_back[jk]++;
 					double mocf[2];
-					mocf[1] = fcgcur_here;
-					mocf[0] = 1 - fcgcur_here;
+					mocf[1] = fcgcur_here_best;
+					mocf[0] = 1 - fcgcur_here_best;
 					int dic[16];
 					GetSost(d1, 2, 16, dic);
 					double dexp[3];// di  0aa/tt 1ac/gt 2ag/ct 3at 4ca/tg 5cc/gg 6cg 7ga/tc 8gc 9ta .., popolam 012 457
 					dexp[0] = mocf[0] * mocf[0] / 4;
 					dexp[1] = mocf[0] * mocf[1] / 4;
 					dexp[2] = mocf[1] * mocf[1] / 4;
-					int len_acgt_m1 = len_acgt1 - 1;
+					int len_acgt_m1 = sort[i_best].len - 1;
 					double valx[TEN];
 					valx[0] = (double)(dic[0] + dic[15]) / len_acgt_m1 / dexp[0] / 2; //0aa/tt
 					valx[1] = (double)(dic[1] + dic[11]) / len_acgt_m1 / dexp[1] / 2;//1ac/gt

@@ -582,10 +582,10 @@ int main(int argc, char* argv[])
 	FILE *out_fas, *out_bed, *in_seq[NCHR], *outm, *outd, *out_log;
 	if (argc != 16)
 	{
-		puts("Sintax: 1 path_genome 2file in_fa, 3file out_fa 4int height 5double mono prec 6int max attempt per one sequence");
-		puts("7char genome (hg38 mm10 rn6 zf11 dm6 ce235 sc64 sch294 at10 gm21 zm73 mp61) 8double stop_fraction 9int sequence_length (the same OR (>0 && <3000)");
-		puts("10,11file_out (mono-, di-) x (forground_vs_background, statistics) 12file_out log 13int big_step max number of attepmts without success\n");
-		puts("14#dinucleotide types {1CG 4AT,TA,CG,GC 10All10} 15double fraction of distribution(positive sequences)");
+		puts("Sintax: 1 path_genome 2file in_fa, 3file out_fa 4char genome (hg38 mm10 etc.) 5int height 6int max no. of attempts per one sequence");		
+		puts("7int sequence_length (the same OR (>0 && <3000) 8int big_step max number of attepmts without success 9#dinucleotide types {1CG 4AT,TA,CG,GC 10All10}");
+		puts("10double mono_precision 11double stop_fraction 12double fraction of distribution(positive sequences) ");
+		puts("13,14file_out (mono-, di-) x (forground_vs_background, statistics) 15file_out log");
 		exit(1);
 	}
 	//for (i = 1; i < argc; i++)printf("%d\t%s\n", i,argv[i]);
@@ -603,18 +603,18 @@ int main(int argc, char* argv[])
 	strcat(fileofas, filefasext);//out_file bed
 	strcpy(fileobed, argv[3]);//out_file seq
 	strcat(fileobed, filebedext);//out_file bed
-	int height = atoi(argv[4]);
-	double mono_prec = atof(argv[5]);	
+	strcpy(genome, argv[4]);
+	int height = atoi(argv[5]);
 	int attepmt_per_one_seq = atoi(argv[6]);// default 20000 Total number of attempts per one sequence	= advanced options
-	strcpy(genome, argv[7]);
-	double stop_thr = atof(argv[8]);//1 fraction of peaks 100% covered with height background sequences	= advanced option
-	int len_back = atoi(argv[9]); //length of background sequences, The value 0 means exact correspondence of sequence lengths in the foreground and background sets, any other value set a fixed length	
-	strcpy(fileosta_mo, argv[10]);//out_file sta success rate
-	strcpy(fileosta_di, argv[11]);//out_file sta success rate
-	strcpy(file_log, argv[12]);//out_file sta dinucl content		
-	int big_step2 = atoi(argv[13]);// default, 500000 no. of attempts to check success rate of found sequences. It is used to calculate SuccessRate  = (found_seq - found_seq_pre) / (attempts - attempts_pre) = advanced option
-	int ndity = atoi(argv[14]);// 1 {CG}, 4 {AT TA CG GC}, 10 all ten complementary pairs = basic option
-	double fraction_positive_dist = atof(argv[15]);//default 0.99 maximal percentiile fraction of Mahalanobis Distnace distribution for positive sequences from their average = advanced option
+	int len_back = atoi(argv[7]); //length of background sequences, The value 0 means exact correspondence of sequence lengths in the foreground and background sets, any other value set a fixed length	
+	int big_step2 = atoi(argv[8]);// default, 500000 no. of attempts to check success rate of found sequences. It is used to calculate SuccessRate  = (found_seq - found_seq_pre) / (attempts - attempts_pre) = advanced option
+	int ndity = atoi(argv[9]);// 1 {CG}, 4 {AT TA CG GC}, 10 all ten complementary pairs = basic option
+	double mono_prec = atof(argv[10]);
+	double stop_thr = atof(argv[11]);//1 fraction of peaks 100% covered with height background sequences	= advanced option
+	double fraction_positive_dist = atof(argv[12]);//default 0.99 maximal percentiile fraction of Mahalanobis Distnace distribution for positive sequences from their average = advanced option
+	strcpy(fileosta_mo, argv[13]);//out_file sta success rate
+	strcpy(fileosta_di, argv[14]);//out_file sta success rate
+	strcpy(file_log, argv[15]);//out_file sta dinucl content		
 
 	int len_peak_max = 3000; //max_peak_length
 	{
@@ -1238,7 +1238,7 @@ int main(int argc, char* argv[])
 					nten[k][9] = dic[k][12];         //ta		
 				}
 				int nat1[2] = { 0,0 }, ncg1[2] = { 0,0 }, len_acgt1[2] = { 0,0 };				
-				double fcgcur_min[2] = { 0,0 }, fcgcur_max[2] = { 0,0 };
+				double fcgcur_min[2] = { 0,0 }, fcgcur_max[2] = { 0,0 };				
 				for (k = 0; k < 2; k++)
 				{
 					int nat = 0, ncg = 0;
@@ -1267,7 +1267,7 @@ int main(int argc, char* argv[])
 				int i_best = -1;						
 				double dexp[3] = { 1,1,1 };// di  0aa/tt 1ac/gt 2ag/ct 3at 4ca/tg 5cc/gg 6cg 7ga/tc 8gc 9ta
 				double rmj_min = thr_md_up;
-				int ib_cou = 0;
+				int ib_cou = 0;				
 				int ori = -1;
 				double vec_x_di_best[TEN];//TEN
 				for (i = 0; i < nseq; i++)
@@ -1406,6 +1406,7 @@ int main(int argc, char* argv[])
 						mono_dif = fabs(fcgcur_here - sort[i].fcg);
 						if (mono_dif < mono_prec)
 						{
+							ori = k;
 							double mocf[2];
 							mocf[0] = (double)nat1[k] / len_acgt1[k];
 							mocf[1] = fcgcur_here;
@@ -1458,7 +1459,7 @@ int main(int argc, char* argv[])
 							{
 								rmj_min = rm_j;
 								i_best = i;
-								ib_cou++;
+								ib_cou++;								
 								for (m = 0; m < space_size; m++)vec_x[m] = vec_x_test[m];
 								for (m = 0; m < TEN; m++)vec_x_di_best[m] = vec_x_di[m];
 							}
