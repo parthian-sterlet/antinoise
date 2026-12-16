@@ -17,14 +17,14 @@ $bed_list_file=      $ARGV[6]; # BED file, blacklisted or whitellisted regions
 $black_or_white=     $ARGV[7]; # -1 = blacklist, 1 = whitelist
 $check_overlap=      $ARGV[8]; # check self-overlaps in blacklist or whitelist files
 $bed_chipseq_file=   $ARGV[9]; # BED file tested, without extention ".bed"
-$genome=             $ARGV[11]; # genome, hg38 mm10 rn6 zf11 dm6 ce235 sc64 sch294 at10 gm21 zm73 mp61
-$gb_fold=            $ARGV[12]; # number of found background sequences per one foreground sequence, (default value 5)
-$gb_limit=           $ARGV[14];# total number of attempts per one sequence (default value 20000)
-$len_back=           $ARGV[10]; # 0 means exact correspondence between forground and background, ny other value greater than zero will set the length of sequences in the background set 
-$gb_att_per_one=     $ARGV[16];# no. of attempts to check success rate of found sequences. It is used to calculate SuccessRate  = (found_seq - found_seq_pre) / (attempts - attempts_pre)
-$din_type=           $ARGV[17];# type of dinucleotide statistics, allowed values of 1, 4 and 10 respect {CG}, {CG,GC,AT,TA}, {all ten}$gb_done=            $ARGV[15];# the fraction of completely processed input sequences allowing to stop calculations (default value 0.99)
-$gb_mono=            $ARGV[13]; # maximal percentiile fraction of Mahalanobis Distnace distribution for positive sequences from their average (default value 0.95)
-$gb_mah=             $ARGV[14]; # double, maximal percentiile fraction of Mahalanobis Distnace distribution for positive sequences from their average (default value 0.99)
+$genome=             $ARGV[10]; # genome, hg38 mm10 rn6 zf11 dm6 ce235 sc64 sch294 at10 gm21 zm73 mp61
+$gb_fold=            $ARGV[11]; # number of found background sequences per one foreground sequence, (default value 5)
+$gb_limit=           $ARGV[12];# total number of attempts per one sequence (default value 20000)
+$len_back=           $ARGV[13]; # 0 means exact correspondence between forground and background, ny other value greater than zero will set the length of sequences in the background set 
+$gb_att_per_one=     $ARGV[14];# no. of attempts to check success rate of found sequences. It is used to calculate SuccessRate  = (found_seq - found_seq_pre) / (attempts - attempts_pre)
+$din_type=           $ARGV[15];# type of dinucleotide statistics, allowed values of 1, 4 and 10 respect {CG}, {CG,GC,AT,TA}, {all ten}$gb_done=            $ARGV[15];# the fraction of completely processed input sequences allowing to stop calculations (default value 0.99)
+$gb_mono=            $ARGV[16]; # maximal percentiile fraction of Mahalanobis Distnace distribution for positive sequences from their average (default value 0.95)
+$gb_mah=             $ARGV[17]; # double, maximal percentiile fraction of Mahalanobis Distnace distribution for positive sequences from their average (default value 0.99)
 
 $bedext = ".bed", $faext = ".fa", $chr = "chr", $backext = "_gb", $noovext = "_no_over_", $bederr = "bed_errors.txt", $gb_ext1 = ".outm", $gb_ext2 = ".outd", $gb_ext3 = ".outlog";
 $file_overlap_sta = "area_self_overlap.txt";
