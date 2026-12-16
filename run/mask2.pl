@@ -1,7 +1,7 @@
 #!/usr/bin/perl
 use 5.8.1; use strict; use warnings; 
 
-my ($cmd, $path_exe, $path_in, $path_bed, $path_out, $genome_fa, $prepare_genome, $bed_list_file, $black_or_white, $check_overlap, $bed_chipseq_file, $len_back, $genome, $gb_fold, $gb_perc, $gb_limit, $gb_done, $gb_att_per_one, $din_type);
+my ($cmd, $path_exe, $path_in, $path_bed, $path_out, $genome_fa, $prepare_genome, $bed_list_file, $black_or_white, $check_overlap, $bed_chipseq_file, $genome, $gb_fold, $gb_limit, $len_back, $gb_att_per_one, $din_type, $gb_mono, $gb_done, $gb_mah);
 my ($bedext, $faext, $chr, $backext, $noovext, $bederr, $gb_ext1, $gb_ext2, $gb_ext3);
 my ($file_overlap_sta, $bed_list_file_sorted, $bed_list_file_old, $bed_list_file_new, $bed_chipseq_file_old, $bed_chipseq_file_new, $bed_list_file_sorted_no_over);
 
@@ -17,14 +17,14 @@ $bed_list_file=      $ARGV[6]; # BED file, blacklisted or whitellisted regions
 $black_or_white=     $ARGV[7]; # -1 = blacklist, 1 = whitelist
 $check_overlap=      $ARGV[8]; # check self-overlaps in blacklist or whitelist files
 $bed_chipseq_file=   $ARGV[9]; # BED file tested, without extention ".bed"
-$len_back=           $ARGV[10]; # 0 means exact correspondence between forground and background, ny other value greater than zero will set the length of sequences in the background set 
 $genome=             $ARGV[11]; # genome, hg38 mm10 rn6 zf11 dm6 ce235 sc64 sch294 at10 gm21 zm73 mp61
 $gb_fold=            $ARGV[12]; # number of found background sequences per one foreground sequence, (default value 5)
-$gb_perc=            $ARGV[13]; # maximal percentiile fraction of Mahalanobis Distnace distribution for positive sequences from their average (default value 0.95)
 $gb_limit=           $ARGV[14];# total number of attempts per one sequence (default value 20000)
-$gb_done=            $ARGV[15];# the fraction of completely processed input sequences allowing to stop calculations (default value 0.99)
+$len_back=           $ARGV[10]; # 0 means exact correspondence between forground and background, ny other value greater than zero will set the length of sequences in the background set 
 $gb_att_per_one=     $ARGV[16];# no. of attempts to check success rate of found sequences. It is used to calculate SuccessRate  = (found_seq - found_seq_pre) / (attempts - attempts_pre)
-$din_type=           $ARGV[17];# type of dinucleotide statistics, allowed values of 1, 4 and 10 respect {CG}, {CG,GC,AT,TA}, {all ten}
+$din_type=           $ARGV[17];# type of dinucleotide statistics, allowed values of 1, 4 and 10 respect {CG}, {CG,GC,AT,TA}, {all ten}$gb_done=            $ARGV[15];# the fraction of completely processed input sequences allowing to stop calculations (default value 0.99)
+$gb_mono=            $ARGV[13]; # maximal percentiile fraction of Mahalanobis Distnace distribution for positive sequences from their average (default value 0.95)
+$gb_mah=             $ARGV[14]; # double, maximal percentiile fraction of Mahalanobis Distnace distribution for positive sequences from their average (default value 0.99)
 
 $bedext = ".bed", $faext = ".fa", $chr = "chr", $backext = "_gb", $noovext = "_no_over_", $bederr = "bed_errors.txt", $gb_ext1 = ".outm", $gb_ext2 = ".outd", $gb_ext3 = ".outlog";
 $file_overlap_sta = "area_self_overlap.txt";
@@ -103,9 +103,12 @@ $cmd= "$path_exe/longext_many.exe ${path_in} ${path_out}${bed_chipseq_file}${bed
 print "$cmd\n";
 system $cmd;
 
-$cmd= "$path_exe/background_genome_md.exe ${path_out} ${path_out}${bed_chipseq_file}${faext} ${path_out}${bed_chipseq_file}${backext} ${gb_fold} ${gb_perc} ${gb_limit} ${genome} ${gb_done} ${len_back} ${path_out}${bed_chipseq_file}${gb_ext1} ${path_out}${bed_chipseq_file}${gb_ext2} ${path_out}${bed_chipseq_file}${gb_ext3} ${gb_att_per_one} ${din_type}";
+$cmd= "$path_exe/background_genome_md.exe ${path_out} ${path_out}${bed_chipseq_file}${faext} ${path_out}${bed_chipseq_file}${backext} ${genome} ${gb_fold} ${gb_limit} ${len_back} ${gb_att_per_one} ${din_type} ${gb_mono} ${gb_done} ${gb_mah} ${path_out}${bed_chipseq_file}${gb_ext1} ${path_out}${bed_chipseq_file}${gb_ext2} ${path_out}${bed_chipseq_file}${gb_ext3}";
 print "$cmd\n";
 system $cmd; 
-# Sintax: 1 path_genome 2file in_fa, 3file out_fa 4int height 5double fraction of distribution(positive sequences) 6int max attempt per one sequence
-# 7char genome (hg38 mm10 rn6 zf11 dm6 ce235 sc64 sch294 at10 gm21 zm73 mp61) 8double stop_fraction 9int sequence_length (the same OR (>0 && <3000)
-# 10,11file_out (mono-, di-) x (forground_vs_background, statistics) 12file_out log 13int big_step max number of attepmts without success 14#dinucleotide types {1CG 4AT,TA,CG,GC 10All10}
+
+#Sintax: 1 path_genome 2file in_fa, 3file out_fa 4char genome (hg38 mm10 etc.) 5int height 6int max no. of attempts per one sequence");		
+#7int sequence_length (the same OR (>0 && <3000) 8int big_step max number of attepmts without success 9#dinucleotide types {1CG 4AT,TA,CG,GC 10All10}
+#10double mono_precision 11double stop_fraction 12double fraction of distribution(positive sequences) ");
+#13,14file_out (mono-, di-) x (forground_vs_background, statistics) 15file_out log");
+
