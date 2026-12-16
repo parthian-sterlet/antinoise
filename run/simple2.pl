@@ -1,7 +1,7 @@
 #!/usr/bin/perl
 use 5.8.1; use strict; use warnings;
 
-my ($cmd, $path_exe, $path_in, $path_bed, $path_out, $chipseq_file, $bed_or_fasta, $len_back, $genome, $gb_fold, $gb_perc, $gb_limit, $gb_done, $gb_att_per_one, $din_type);
+my ($cmd, $path_exe, $path_in, $path_bed, $path_out, $chipseq_file, $bed_or_fasta, $len_back, $genome, $gb_fold, $gb_limit, $len_back, $gb_att_per_one, $din_type, $gb_mono, $gb_done, $gp_mah);
 my ($bedext, $faext, $backext, $gb_ext1, $gb_ext2, $gb_ext3, $bederr, $chipseq_file_old, $chipseq_file_new);
 
 if(scalar(@ARGV)==0){ die "Wrong arguments!";}
@@ -20,7 +20,7 @@ $gb_att_per_one=     $ARGV[10];# int, no. of attempts to check success rate of f
 $din_type=           $ARGV[11];# int, type of dinucleotide statistics, allowed values of 1, 4 and 10 respect {CG}, {CG,GC,AT,TA}, {all ten}
 $gb_mono=            $ARGV[12]; # double, deviation of the G/C nucleotide content of a background sequence from that for a foreground sequence, (default value 0.01)
 $gb_done=            $ARGV[13]; # double, fraction of completely processed input sequences allowing to stop calculations (default value 0.99)
-$gb_mah=             $ARGV[14]; # double, maximal percentiile fraction of Mahalanobis Distnace distribution for positive sequences from their average (default value 0.95)
+$gb_mah=             $ARGV[14]; # double, maximal percentiile fraction of Mahalanobis Distnace distribution for positive sequences from their average (default value 0.99)
 
 $bedext = ".bed", $faext = ".fa", $backext = "_gb", $gb_ext1 = ".outm", $gb_ext2 = ".outd", $gb_ext3 = ".outlog", $bederr = "bed_errors.txt";
 
