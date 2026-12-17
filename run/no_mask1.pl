@@ -32,8 +32,6 @@ $bed_chipseq_file_old = $bed_chipseq_file_old . $bedext;
 $bed_chipseq_file_new = $path_out . $bed_chipseq_file;
 $bed_chipseq_file_new = $bed_chipseq_file_new . $bedext;
 
-if($prepare_genome == 1){
-
 if ( -d "$path_out"){
     print "Directory already exist.\n";
 }
@@ -42,10 +40,11 @@ else{
    or die("Can't create directory \"$path_out\": $!\n");
 }
 
+if($prepare_genome == 1){
+
 $cmd= "$path_exe/fasta_muliplefiles.exe ${path_in}${genome_fa} ${path_in}${chr} 0 .fa";
 print "$cmd\n";
 system $cmd;
-
 $cmd= "$path_exe/fasta_to_plain0.exe ${path_in} ${genome}";
 print "$cmd\n";
 system $cmd;
