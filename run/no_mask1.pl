@@ -64,6 +64,6 @@ $cmd= "$path_exe/background_genome_mono.exe ${path_in} ${path_out}${bed_chipseq_
 print "$cmd\n";
 system $cmd;
 
-"Sintax: 1 path_genome 2file in_fa, 3file out_fa 4char genome (hg38 mm10 etc.) 5int height 6int max no. of attempts per one sequence ");
-"7int sequence_length (the same OR (>0 && <3000) 8int big_step max number of attepmts without success");
-"9double mono_precision 10double stop_fraction 11,12 (mono-, di-) x (forground_vs_background, statistics) 13file_out log");
+#Sintax: 1 path_genome 2file in_fa, 3file out_fa 4char genome (hg38 mm10 etc.) 5int height 6int max no. of attempts per one sequence
+#"7int sequence_length (the same OR (>0 && <3000) 8int big_step max number of attepmts without success
+#9double mono_precision 10double stop_fraction 11,12 (mono-, di-) x (forground_vs_background, statistics) 13file_out log
