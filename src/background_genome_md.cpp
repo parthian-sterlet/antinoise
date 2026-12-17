@@ -1177,7 +1177,15 @@ int main(int argc, char* argv[])
 	int attempt_max = nseq * attepmt_per_one_seq;
 	int gomol = 0;	
 	int nseqb = height * nseq;		
-	int nseq_thr = (int)(fraction_positive_dist * nseq) - 1;// move up to 95% percentile		
+	int nseq_thr = nseq - 1;
+	{
+		int nseq1 = nseq - 1;
+		nseq_thr = (int)(fraction_positive_dist * nseq1);// move up to 95% percentile		
+		if (nseq_thr >= nseq1)
+		{
+			nseq_thr = nseq1;
+		}
+	}
 	double sucrate_dif_thr = 1 / (double)big_step2;// 1/200000 
 	double sucrate_dif = 1;// differential of success rate per big step2	
 	double fr_completed = 0;		//fraction of completed sequences with required height
@@ -1209,7 +1217,24 @@ int main(int argc, char* argv[])
 		{
 			TransStrBack(d);
 			d[len_max] = '\0';				
-			if (strchr(d, 'N') == NULL)
+			int pure = 0;
+			{
+				char xa = 'A', xc = 'C', xg = 'G', xt = 'T';
+				for (k = 0; k < len_max; k++)
+				{
+					char dk = d[k];
+					if ((dk == xa || dk == xc) || (dk == xg || dk == xt))
+					{
+						continue;						
+					}
+					else
+					{
+						pure = 1;
+						break;
+					}
+				}
+			}
+			if (pure == 0)
 			{					
 				char dc[2][SEQLEN];
 				for (k = 0; k < 2; k++)
@@ -1306,7 +1331,7 @@ int main(int argc, char* argv[])
 									break;
 								}
 								default: {
-									puts("It is impossible!");
+									printf("It is impossible! %c\n", dc[k][j1]);
 									exit(1);
 								}
 								}
@@ -1333,7 +1358,7 @@ int main(int argc, char* argv[])
 									break;
 								}
 								default: {
-									puts("It is impossible!");
+									printf("It is impossible! %c\n", dc[k][j1]);
 									exit(1);
 								}
 								}
@@ -1361,7 +1386,7 @@ int main(int argc, char* argv[])
 									break;
 								}
 								default: {
-									puts("It is impossible!");
+									printf("It is impossible! %c\n", dc[k][j1]);
 									exit(1);
 								}
 								}
@@ -1388,14 +1413,14 @@ int main(int argc, char* argv[])
 									break;
 								}
 								default: {
-									puts("It is impossible!");
+									printf("It is impossible! %c\n", dc[k][j1]);
 									exit(1);
 								}
 								}
 								break;
 							}//T
 							default: {
-								puts("It is impossible!");
+								printf("It is impossible! %c\n", dc[k][j0]);
 								exit(1);
 							}//default
 							}//end switch

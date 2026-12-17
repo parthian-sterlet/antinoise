@@ -902,7 +902,24 @@ int main(int argc, char* argv[])
 		rb += rr % rand_max_win_linux;
 		fseek(in_seq[chr_z], (long)(rb), SEEK_SET);
 		if (fgets(d, len_max + 1, in_seq[chr_z]) == NULL)continue;
-		if (strchr(d, 'N') == NULL)
+		int pure = 0;
+		{
+			char xa = 'A', xc = 'C', xg = 'G', xt = 'T';
+			for (k = 0; k < len_max; k++)
+			{
+				char dk = d[k];
+				if ((dk == xa || dk == xc) || (dk == xg || dk == xt))
+				{
+					continue;
+				}
+				else
+				{
+					pure = 1;
+					break;
+				}
+			}
+		}
+		if (pure == 0)
 		{
 			attempt++;
 			TransStrBack(d);
