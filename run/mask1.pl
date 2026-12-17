@@ -18,10 +18,10 @@ $black_or_white=     $ARGV[7]; # -1 = blacklist, 1 = whitelist
 $check_overlap=      $ARGV[8]; # check self-overlaps in blacklist or whitelist files
 $bed_chipseq_file=   $ARGV[9]; # BED file tested, without extention ".bed"
 $genome=             $ARGV[10]; # genome, hg38 mm10 rn6 zf11 dm6 ce235 sc64 sch294 at10 gm21 zm73 mp61
-$gb_fold=            $ARGV[11]; # number of found background sequences per one foreground sequence, (default value 5)
-$gb_limit=           $ARGV[12]; # if a given number of attempts Na to find any background sequence is unsuccessful, then the algorithm is exited (default value 50000)
-$len_back=           $ARGV[13]; # 0 means exact correspondence between forground and background, ny other value greater than zero will set the length of sequences in the background set 
-$gb_att_per_one=     $ARGV[14];# no. of attempts to check success rate of found sequences. It is used to calculate SuccessRate  = (found_seq - found_seq_pre) / (attempts - attempts_pre) (default value 500000)
+$gb_fold=            $ARGV[11]; # int, number of found background sequences per one foreground sequence, (default value 5)
+$gb_limit=           $ARGV[12]; # int, number of attempts Na to find any background sequence (default value 50000)
+$len_back=           $ARGV[13]; # int, 0 means exact correspondence between forground and background, ny other value greater than zero will set the length of sequences in the background set 
+$gb_att_per_one=     $ARGV[14];# int,no. of attempts to check success rate of found sequences. It is used to calculate SuccessRate  = (found_seq - found_seq_pre) / (attempts - attempts_pre) (default value 500000)
 $gb_mono=            $ARGV[15]; # deviation of the G/C nucleotide content of a background sequence from that for a foreground sequence, (default value 0.01)
 $gb_done=            $ARGV[16]; # the fraction of completely processed input sequences allowing to stop calculations (default value 1)
 
@@ -43,8 +43,6 @@ $bed_chipseq_file_old = $bed_chipseq_file_old . $bedext;
 $bed_chipseq_file_new = $path_out . $bed_chipseq_file;
 $bed_chipseq_file_new = $bed_chipseq_file_new . $bedext;
 
-if($prepare_genome == 1){
-
 if ( -d "$path_out"){
     print "Directory already exist.\n";
 }
@@ -52,6 +50,8 @@ else{
    mkdir($path_out)
    or die("Can't create directory \"$path_out\": $!\n");
 }
+
+if($prepare_genome == 1){
 
 $cmd= "$path_exe/fasta_muliplefiles.exe ${path_in}${genome_fa} ${path_in}${chr} 0 .fa";
 print "$cmd\n";
