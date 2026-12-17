@@ -23,8 +23,9 @@ $gb_limit=           $ARGV[12];# total number of attempts per one sequence (defa
 $len_back=           $ARGV[13]; # 0 means exact correspondence between forground and background, ny other value greater than zero will set the length of sequences in the background set 
 $gb_att_per_one=     $ARGV[14];# no. of attempts to check success rate of found sequences. It is used to calculate SuccessRate  = (found_seq - found_seq_pre) / (attempts - attempts_pre)
 $din_type=           $ARGV[15];# type of dinucleotide statistics, allowed values of 1, 4 and 10 respect {CG}, {CG,GC,AT,TA}, {all ten}$gb_done=            $ARGV[15];# the fraction of completely processed input sequences allowing to stop calculations (default value 0.99)
-$gb_mono=            $ARGV[16]; # maximal percentiile fraction of Mahalanobis Distnace distribution for positive sequences from their average (default value 0.95)
-$gb_mah=             $ARGV[17]; # double, maximal percentiile fraction of Mahalanobis Distnace distribution for positive sequences from their average (default value 0.99)
+$gb_mono=            $ARGV[16]; # double, G/C percent precision, default 0.01
+$gb_done=            $ARGV[17]; # double, fraction of completely processed input sequences allowing to stop calculations (default value 0.99)
+$gb_mah=             $ARGV[18]; # double, maximal percentiile fraction of Mahalanobis Distnace distribution for positive sequences from their average (default value 0.99)
 
 $bedext = ".bed", $faext = ".fa", $chr = "chr", $backext = "_gb", $noovext = "_no_over_", $bederr = "bed_errors.txt", $gb_ext1 = ".outm", $gb_ext2 = ".outd", $gb_ext3 = ".outlog";
 $file_overlap_sta = "area_self_overlap.txt";
