@@ -1,5 +1,5 @@
 # prepare genome from FASTA
-./no_mask2.pl ../run/ ../genomes/sc64/ ../examples/sc64/ ../no_mask_v2_a/ Saccharomyces_cerevisiae.R64-1-1.dna.toplevel.fa 1 PEAKS043150_GCN4_P03069_MACS2 sc64 5 20000 0 1 500000 0.01 1 0.99 
+./no_mask2.pl ../run/ ../genomes/sc64/ ../examples/sc64/ ../no_mask_v2_a/ Saccharomyces_cerevisiae.R64-1-1.dna.toplevel.fa 1 PEAKS043150_GCN4_P03069_MACS2 sc64 5 20000 0 500000 1 0.01 1 0.99 
 
 # do not prepare genome from FASTA (it is ready in PLAIN)
-#./no_mask2.pl ../run/ ../genomes/sc64/ ../examples/sc64/ ../no_mask_v2_b/ Saccharomyces_cerevisiae.R64-1-1.dna.toplevel.fa 0 PEAKS043150_GCN4_P03069_MACS2 sc64 5 20000 0 1 500000 0.01 1 0.99 
+#./no_mask2.pl ../run/ ../genomes/sc64/ ../examples/sc64/ ../no_mask_v2_b/ Saccharomyces_cerevisiae.R64-1-1.dna.toplevel.fa 0 PEAKS043150_GCN4_P03069_MACS2 sc64 5 20000 0 500000 1 0.01 1 0.99 
