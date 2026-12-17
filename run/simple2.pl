@@ -2,7 +2,7 @@
 use 5.8.1; use strict; use warnings;
 
 my ($cmd, $path_exe, $path_in, $path_bed, $path_out, $chipseq_file, $bed_or_fasta);
-my ($genome, $gb_fold, $gb_limit, $len_back, $gb_att_per_one, $din_type, $gb_mono, $gb_done, $gp_mah);
+my ($genome, $gb_fold, $gb_limit, $len_back, $gb_att_per_one, $din_type, $gb_mono, $gb_done, $gb_mah);
 my ($bedext, $faext, $backext, $gb_ext1, $gb_ext2, $gb_ext3, $bederr, $chipseq_file_old, $chipseq_file_new);
 
 if(scalar(@ARGV)==0){ die "Wrong arguments!";}
@@ -60,5 +60,3 @@ system $cmd;
 #7int sequence_length (the same OR (>0 && <3000) 8int big_step max number of attepmts without success 9#dinucleotide types {1CG 4AT,TA,CG,GC 10All10}");
 #10double mono_precision 11double stop_fraction 12double fraction of distribution(positive sequences) ");
 #13,14file_out (mono-, di-) x (forground_vs_background, statistics) 15file_out log");
-
-
