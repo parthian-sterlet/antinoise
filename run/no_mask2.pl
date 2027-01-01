@@ -19,7 +19,7 @@ $gb_fold=            $ARGV[8]; # number of found background sequences per one fo
 $gb_limit=           $ARGV[9];# total number of attempts per one sequence (default value 20000)
 $len_back=           $ARGV[10]; # 0 means exact correspondence between forground and background, any other value greater than zero will set the length of sequences in the background set
 $gb_att_per_one=     $ARGV[11];# no. of attempts to check success rate of found sequences. It is used to calculate SuccessRate  = (found_seq - found_seq_pre) / (attempts - attempts_pre)
-$din_type=           $ARGV[12];# type of dinucleotide statistics, allowed values of 1, 4 and 10 respect {CG}, {CG,GC,AT,TA}, {all ten}
+$din_type=           $ARGV[12];# char, type of dinucleotide statistics, allowed values from '0000000001' to '1111111111'.
 $gb_mono=            $ARGV[13]; # maximal percentiile fraction of Mahalanobis Distnace distribution for positive sequences from their average (default value 0.95)
 $gb_done=            $ARGV[14];# the fraction of completely processed input sequences allowing to stop calculations (default value 1)
 $gb_mah=             $ARGV[15]; # double, maximal percentiile fraction of Mahalanobis Distnace distribution for positive sequences from their average (default value 0.99)
