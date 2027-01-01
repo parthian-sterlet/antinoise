@@ -578,12 +578,12 @@ int main(int argc, char* argv[])
 {
 	int i, j, k;
 	char d[SEQLEN], filesta[10], fileend[10], genome[10], filefasext[10], filebedext[10];
-	char filei[500], fileofas[500], fileobed[500], fileosta_mo[500], fileosta_di[500], file_log[500], filechr[NCHR][500], path_fasta[500], message[300];
+	char filei[500], fileofas[500], fileobed[500], fileosta_mo[500], fileosta_di[500], file_log[500], filechr[NCHR][500], path_fasta[500], message[300], dmaska[SPACESIZE];
 	FILE *out_fas, *out_bed, *in_seq[NCHR], *outm, *outd, *out_log;
 	if (argc != 16)
 	{
 		puts("Sintax: 1 path_genome 2file in_fa, 3file out_fa 4char genome (hg38 mm10 etc.) 5int height 6int max no. of attempts per one sequence");		
-		puts("7int sequence_length (the same OR (>0 && <3000) 8int big_step max number of attepmts without success 9#dinucleotide types {1CG 4AT,TA,CG,GC 10All10}");
+		puts("7int sequence_length (the same OR (>0 && <3000) 8int big_step max number of attepmts without success 9char dinucleotide types {from 0000000001 to 1111111111}");
 		puts("10double mono_precision 11double stop_fraction 12double fraction of distribution(positive sequences) ");
 		puts("13,14file_out (mono-, di-) x (forground_vs_background, statistics) 15file_out log");
 		exit(1);
@@ -608,7 +608,9 @@ int main(int argc, char* argv[])
 	int attepmt_per_one_seq = atoi(argv[6]);// default 20000 Total number of attempts per one sequence	= advanced options
 	int len_back = atoi(argv[7]); //length of background sequences, The value 0 means exact correspondence of sequence lengths in the foreground and background sets, any other value set a fixed length	
 	int big_step2 = atoi(argv[8]);// default, 500000 no. of attempts to check success rate of found sequences. It is used to calculate SuccessRate  = (found_seq - found_seq_pre) / (attempts - attempts_pre) = advanced option
-	int ndity = atoi(argv[9]);// 1 {CG}, 4 {AT TA CG GC}, 10 all ten complementary pairs = basic option
+	//int ndity = atoi(argv[9]);// 1 {CG}, 4 {AT TA CG GC}, 10 all ten complementary pairs = basic option
+	strcpy(dmaska, argv[9]);
+	dmaska[TEN] = '\0';
 	double mono_prec = atof(argv[10]);
 	double stop_thr = atof(argv[11]);//1 fraction of peaks 100% covered with height background sequences	= advanced option
 	double fraction_positive_dist = atof(argv[12]);//default 0.99 maximal percentiile fraction of Mahalanobis Distnace distribution for positive sequences from their average = advanced option
@@ -626,23 +628,24 @@ int main(int argc, char* argv[])
 		}
 		fclose(out_log);
 	}
-	int space_size = 1 + ndity, space_size1 = ndity;
+	int ndity = 0;
 	{
-		int allowv[3] = { 1,4,10 };
-		int ndity_test = 0;
-		for (i = 0; i < 3; i++)
+		char y = '1', n = '0';
+		for (i = 0; i < TEN; i++)
 		{
-			if (ndity == allowv[i]) {
-				ndity_test = 1;
-				break;
+			char di = dmaska[i];
+			if (di == y)ndity++;
+			else
+			{
+				if (di != n)
+				{
+					printf("Wrong symbols in the dinucleotide mask %s, only %c and %c are allowed for AA/TT AC/GT AG/CT AT CA/TG CC/GG CG GA/TC GC TA\n", dmaska,y,n);
+					exit(1);
+				}
 			}
 		}
-		if (ndity_test == 0)
-		{
-			printf("Wrong number of dinucleotide types %d, only 1, 4 and 10 are allowed for {CG}, {AT,TA,CG,GC} and All 10 dinicleotidr complementary pairs\n", ndity);
-			exit(1);
-		}
 	}
+	int space_size = 1 + ndity, space_size1 = ndity;	
 	if(fraction_positive_dist <= 0 || fraction_positive_dist >1)
 	{
 		printf("Fraction of the distribution for positive sequences %f is wrong! It should be > 0 and <=1\n", fraction_positive_dist);
@@ -974,7 +977,9 @@ int main(int argc, char* argv[])
 	sort = new seqm[nseq];
 	if (sort == NULL) { puts("Out of memory..."); exit(1); }
 	int nbin1 = NBIN - 1;	
-	{
+	{                  // di  0aa/tt 1ac/gt 2ag/ct 3at 4ca/tg  5cc/gg  6cg  7ga/tc 8gc   9ta
+		int di_inx[TEN][2] = { {0,15},{1,11},{2,7},{3,3},{4,14},{5,10},{6,6},{8,13},{9,9},{12,12} };
+		int mo_inx[TEN] =    {  0,     1,     1,    0,    1,     2,     2,    1,     2,    0 };
 		int moc[4], dic[16];
 		for (i = 0; i < nseq; i++)
 		{
@@ -989,12 +994,21 @@ int main(int argc, char* argv[])
 			double mocf[2];
 			mocf[0] = (double)mat / len_acgt;
 			mocf[1] = vec_up[i][space_size1] = sort[i].fcg = (double)mcg / len_acgt;
-			double dexp[3];// di  0aa/tt 1ac/gt 2ag/ct 3at 4ca/tg 5cc/gg 6cg 7ga/tc 8gc 9ta .., popolam 012 457
+			double dexp[3];// di  0aa/tt 1ac/gt 2ag/ct 3at 4ca/tg 5cc/gg 6cg 7ga/tc 8gc 9ta
 			dexp[0] = mocf[0] * mocf[0] / 4;
 			dexp[1] = mocf[0] * mocf[1] / 4;
 			dexp[2] = mocf[1] * mocf[1] / 4;
 			int len_acgt1 = len_acgt - 1;
-			if (ndity == 10)
+			int jj = 0;
+			for(j = 0;j < TEN; j++)
+			{ 
+				if (dmaska[j] == '1')
+				{
+					vec_up[i][jj] = (double)(dic[di_inx[j][0]] + dic[di_inx[j][1]]) / len_acgt1 / dexp[mo_inx[j]] / 2;
+					jj++;
+				}
+			}
+			/*if (ndity == 10)
 			{
 				vec_up[i][0] = (double)(dic[0] + dic[15]) / len_acgt1 / dexp[0] / 2; //0aa/tt
 				vec_up[i][1] = (double)(dic[1] + dic[11]) / len_acgt1 / dexp[1] / 2;//1ac/gt
@@ -1020,7 +1034,7 @@ int main(int argc, char* argv[])
 					vec_up[i][2] = (double)dic[8] / len_acgt1 / dexp[2];//gc
 					vec_up[i][3] = (double)dic[9] / len_acgt1 / dexp[0];//ta
 				}
-			}
+			}*/
 			{
 				double valx = vec_up[i][space_size1];
 				if (valx == 0)fr_all_for[0]++;
@@ -1295,6 +1309,8 @@ int main(int argc, char* argv[])
 				int ib_cou = 0;				
 				int ori = -1;
 				double vec_x_di_best[TEN];//TEN
+				int di_inx[TEN][2] = { {0,15},{1,11},{2,7},{3,3},{4,14},{5,10},{6,6},{8,13},{9,9},{12,12} };
+				int mo_inx[TEN] = { 0,     1,     1,    0,    1,     2,     2,    1,     2,    0 };
 				for (i = 0; i < nseq; i++)
 				{
 					if (sort[i].hei >= height)continue;
@@ -1453,7 +1469,16 @@ int main(int argc, char* argv[])
 							}
 							vec_x_test[space_size1] = fcgcur_here;
 							int m, q;
-							if (ndity == 10)
+							int mm = 0;
+							for (m = 0; m < TEN; m++)
+							{
+								if (dmaska[m] == '1')
+								{
+									vec_x_test[mm] = (double)(nten[k][di_inx[m][0]] + nten[k][di_inx[m][1]]) / len_acgt_m1 / dexp[mo_inx[m]] / 2;
+									mm++;
+								}
+							}
+							/*if (ndity == 10)
 							{
 								for (m = 0; m < 10; m++)vec_x_test[m] = vec_x_di[m];								
 							}
@@ -1470,7 +1495,7 @@ int main(int argc, char* argv[])
 									vec_x_test[2] = (double)nten[k][8] / len_acgt_m1 / dexp[2];
 									vec_x_test[3] = (double)nten[k][9] / len_acgt_m1 / dexp[0];
 								}
-							}
+							}*/
 							double rm_j = 0;							
 							for (m = 0; m < space_size; m++)vec_dif[m] = vec_x_test[m] - vec_up[i][m];
 							for (m = 0; m < space_size; m++)
@@ -1716,26 +1741,7 @@ int main(int argc, char* argv[])
 			}				
 		}																	
 	}			
-	printf("%s\n", message);
-	{
-		int perfect = 0, notzero = 0;
-		for (i = 0; i < nseq; i++)
-		{
-			if (sort[i].hei > 0)
-			{
-				notzero++;
-				if (sort[i].hei == height)perfect++;
-			}
-		}		
-		if ((out_log = fopen(file_log, "at")) == NULL)
-		{
-			printf("Input file %s can't be opened!\n", file_log);
-			exit(1);
-		}
-		fprintf(out_log, "Required %d\tAt least 1 genome sequences\t%d\t%d\t%s\n", height, perfect, notzero, message);
-		//fprintf(out_log, "\n");
-		fclose(out_log);
-	}
+	printf("%s\n", message);	
 	//qsort((void*)(&sele[0]), pr_tot, sizeof(sele[0]), compare_num);
 	for (i = 0; i < n_chr; i++)fclose(in_seq[i]);
 	fclose(out_fas);
@@ -1801,8 +1807,125 @@ int main(int argc, char* argv[])
 			}
 		}
 		if (gom == 1)break;
-	}*/
-
+	}*/	
+	double lambda_kholm_smirm = 0, lambda_kholm_smird[TEN] = { 0,0,0,0,0,0,0,0,0,0};
+	double pvalue_kholm_smirm = 1, pvalue_kholm_smird[TEN] = { 1,1,1,1,1,1,1,1,1,1};
+	{		
+		// start value 0.2, step value 0.01
+		double stat_holm_smir_min = 0.2, stat_holm_smir_max = 2.49, step_holm_smir = 0.01;
+		double pval_holm_smir[230] = {
+		1.000000, 1.000000, 1.000000, 1.000000, 1.000000, 1.000000, 1.000000, 1.000000, 0.999999, 0.999996,
+		0.999991, 0.999979, 0.999954, 0.999909, 0.999829, 0.999697, 0.999489, 0.999174, 0.998715, 0.998071,
+		0.997192, 0.996028, 0.994524, 0.992623, 0.990270, 0.987411, 0.983995, 0.979978, 0.975318, 0.969983,
+		0.963945, 0.957186, 0.949694, 0.941466, 0.932503, 0.922817, 0.912423, 0.901344, 0.889606, 0.877240,
+		0.864282, 0.850771, 0.836745, 0.822248, 0.807323, 0.792013, 0.776363, 0.760418, 0.744220, 0.727812,
+		0.711235, 0.694529, 0.677735, 0.660886, 0.644019, 0.627167, 0.610360, 0.593628, 0.576998, 0.560495,
+		0.544142, 0.527961, 0.511972, 0.496191, 0.480635, 0.465318, 0.450255, 0.435455, 0.420929, 0.406685,
+		0.392731, 0.379072, 0.365715, 0.352663, 0.339919, 0.327485, 0.315164, 0.303555, 0.292059, 0.280874,
+		0.270000, 0.259434, 0.249175, 0.239219, 0.229564, 0.220206, 0.211140, 0.202363, 0.193870, 0.185657,
+		0.177718, 0.170049, 0.162644, 0.155498, 0.148605, 0.141960, 0.135557, 0.129390, 0.123454, 0.117742,
+		0.112250, 0.106970, 0.101898, 0.096027, 0.092352, 0.087866, 0.083565, 0.079443, 0.075494, 0.071712,
+		0.068092, 0.064629, 0.061318, 0.058153, 0.055129, 0.052242, 0.049486, 0.046856, 0.044349, 0.041959,
+		0.039682, 0.037513, 0.035449, 0.033485, 0.031617, 0.029841, 0.028154, 0.026552, 0.025031, 0.023587,
+		0.022218, 0.020920, 0.019690, 0.018525, 0.017421, 0.016377, 0.015390, 0.014456, 0.013573, 0.012739,
+		0.011952, 0.011209, 0.010508, 0.009846, 0.009223, 0.008636, 0.008083, 0.007562, 0.007072, 0.006611,
+		0.006177, 0.005770, 0.005388, 0.005028, 0.004691, 0.004375, 0.004078, 0.003800, 0.003540, 0.003296,
+		0.003068, 0.002854, 0.002654, 0.002467, 0.002293, 0.002130, 0.001977, 0.001835, 0.001703, 0.001579,
+		0.001464, 0.001356, 0.001256, 0.001163, 0.001076, 0.000996, 0.000921, 0.000851, 0.000787, 0.000727,
+		0.000671, 0.000619, 0.000571, 0.000527, 0.000486, 0.000447, 0.000412, 0.000380, 0.000349, 0.000321,
+		0.000295, 0.000272, 0.000250, 0.000229, 0.000210, 0.000193, 0.000177, 0.000163, 0.000149, 0.000137,
+		0.000126, 0.000114, 0.000105, 0.000096, 0.000088, 0.000080, 0.000073, 0.000067, 0.000061, 0.000056,
+		0.000051, 0.000046, 0.000042, 0.000039, 0.000035, 0.000032, 0.000029, 0.000026, 0.000024, 0.000022,
+		0.000020, 0.000018, 0.000016, 0.000015, 0.000013, 0.000012, 0.000011, 0.000010, 0.000009, 0.000008 };
+		double mnoj = sqrt((double)nseq * found_backs / (nseq + found_backs));
+		double sum_form = 0, sum_backm = 0;
+		for (i = 0; i < NBIN; i++)
+		{
+			sum_form += fr_all_for[i];
+			sum_backm += fr_all_back[i];
+			double dif = fabs(sum_form - sum_backm);
+			if (dif > lambda_kholm_smirm)lambda_kholm_smirm = dif;
+		}
+		lambda_kholm_smirm *= mnoj;
+		if (lambda_kholm_smirm >= stat_holm_smir_max)pvalue_kholm_smirm = pval_holm_smir[229];
+		else
+		{
+			if (lambda_kholm_smirm <= stat_holm_smir_min)pvalue_kholm_smirm = 1;
+			else
+			{
+				if (lambda_kholm_smirm > stat_holm_smir_min && lambda_kholm_smirm < stat_holm_smir_max)
+				{
+					double stat_holm_smir = stat_holm_smir_min;
+					for (i = 1; i < 230; i++)
+					{
+						stat_holm_smir += step_holm_smir;
+						if (stat_holm_smir > lambda_kholm_smirm)
+						{
+							pvalue_kholm_smirm = pval_holm_smir[i - 1];
+							break;
+						}
+					}
+				}
+			}
+		}
+		for (j = 0; j < TEN; j++)
+		{
+			double sum_ford = 0, sum_backd = 0;
+			for (i = 0; i < NBIN; i++)
+			{
+				sum_ford += fr_all_ford[j][i];
+				sum_backd += fr_all_backd[j][i];
+				double dif = fabs(sum_ford - sum_backd);
+				if (dif > lambda_kholm_smird[j])lambda_kholm_smird[j] = dif;
+			}
+			lambda_kholm_smird[j] *= mnoj;
+			if (lambda_kholm_smird[j] >= stat_holm_smir_max)pvalue_kholm_smird[j] = pval_holm_smir[229];
+			else
+			{
+				if (lambda_kholm_smird[j] <= stat_holm_smir_min)pvalue_kholm_smird[j] = 1;
+				else
+				{
+					if (lambda_kholm_smird[j] > stat_holm_smir_min && lambda_kholm_smird[j] < stat_holm_smir_max)
+					{
+						double stat_holm_smir = stat_holm_smir_min;
+						for (i = 1; i < 230; i++)
+						{
+							stat_holm_smir += step_holm_smir;
+							if (stat_holm_smir > lambda_kholm_smird[j])
+							{
+								pvalue_kholm_smird[j] = pval_holm_smir[i - 1];
+								break;
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	{
+		int perfect = 0, notzero = 0;
+		for (i = 0; i < nseq; i++)
+		{
+			if (sort[i].hei > 0)
+			{
+				notzero++;
+				if (sort[i].hei == height)perfect++;
+			}
+		}
+		if ((out_log = fopen(file_log, "at")) == NULL)
+		{
+			printf("Input file %s can't be opened!\n", file_log);
+			exit(1);
+		}
+		fprintf(out_log, "Required %d\tAt least 1 genome sequences\t%d\t%d", height, perfect, notzero);
+		fprintf(out_log, "\t%f\t%g\t", lambda_kholm_smirm, pvalue_kholm_smirm);
+		for (j = 0; j < TEN; j++)fprintf(out_log, "\t%f", lambda_kholm_smird[j]);
+		fprintf(out_log, "\t");
+		for (j = 0; j < TEN; j++)fprintf(out_log, "\t%g",pvalue_kholm_smird[j]);
+		fprintf(out_log, "\t%s\n", message);
+		//fprintf(out_log, "\n");
+		fclose(out_log);
+	}
 	// di  0aa/tt 1ac/gt 2ag/ct 3at 4ca/tg 5cc/gg 6cg 7ga/tc 8gc 9ta
 	char dinu[TEN][6] = { "AA/TT","AC/GT","AG/CT","AT","CA/TG","CC/GG","CG","GA/TC","GC","TA"};
 	{

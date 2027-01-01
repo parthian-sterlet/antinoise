@@ -1159,6 +1159,102 @@ int main(int argc, char* argv[])
 			}
 		}
 	}
+	for (i = 0; i < NBIN; i++)fr_all_back[i] /= found_backs;
+	for (k = 0; k < TEN; k++)for (i = 0; i < NBIN; i++)fr_all_backd[k][i] /= found_backs;
+	double lambda_kholm_smirm = 0, lambda_kholm_smird[TEN] = { 0,0,0,0,0,0,0,0,0,0 };
+	double pvalue_kholm_smirm = 1, pvalue_kholm_smird[TEN] = { 1,1,1,1,1,1,1,1,1,1 };
+	{
+		// start value 0.2, step value 0.01
+		double stat_holm_smir_min = 0.2, stat_holm_smir_max = 2.49, step_holm_smir = 0.01;
+		double pval_holm_smir[230] = {
+		1.000000, 1.000000, 1.000000, 1.000000, 1.000000, 1.000000, 1.000000, 1.000000, 0.999999, 0.999996,
+		0.999991, 0.999979, 0.999954, 0.999909, 0.999829, 0.999697, 0.999489, 0.999174, 0.998715, 0.998071,
+		0.997192, 0.996028, 0.994524, 0.992623, 0.990270, 0.987411, 0.983995, 0.979978, 0.975318, 0.969983,
+		0.963945, 0.957186, 0.949694, 0.941466, 0.932503, 0.922817, 0.912423, 0.901344, 0.889606, 0.877240,
+		0.864282, 0.850771, 0.836745, 0.822248, 0.807323, 0.792013, 0.776363, 0.760418, 0.744220, 0.727812,
+		0.711235, 0.694529, 0.677735, 0.660886, 0.644019, 0.627167, 0.610360, 0.593628, 0.576998, 0.560495,
+		0.544142, 0.527961, 0.511972, 0.496191, 0.480635, 0.465318, 0.450255, 0.435455, 0.420929, 0.406685,
+		0.392731, 0.379072, 0.365715, 0.352663, 0.339919, 0.327485, 0.315164, 0.303555, 0.292059, 0.280874,
+		0.270000, 0.259434, 0.249175, 0.239219, 0.229564, 0.220206, 0.211140, 0.202363, 0.193870, 0.185657,
+		0.177718, 0.170049, 0.162644, 0.155498, 0.148605, 0.141960, 0.135557, 0.129390, 0.123454, 0.117742,
+		0.112250, 0.106970, 0.101898, 0.096027, 0.092352, 0.087866, 0.083565, 0.079443, 0.075494, 0.071712,
+		0.068092, 0.064629, 0.061318, 0.058153, 0.055129, 0.052242, 0.049486, 0.046856, 0.044349, 0.041959,
+		0.039682, 0.037513, 0.035449, 0.033485, 0.031617, 0.029841, 0.028154, 0.026552, 0.025031, 0.023587,
+		0.022218, 0.020920, 0.019690, 0.018525, 0.017421, 0.016377, 0.015390, 0.014456, 0.013573, 0.012739,
+		0.011952, 0.011209, 0.010508, 0.009846, 0.009223, 0.008636, 0.008083, 0.007562, 0.007072, 0.006611,
+		0.006177, 0.005770, 0.005388, 0.005028, 0.004691, 0.004375, 0.004078, 0.003800, 0.003540, 0.003296,
+		0.003068, 0.002854, 0.002654, 0.002467, 0.002293, 0.002130, 0.001977, 0.001835, 0.001703, 0.001579,
+		0.001464, 0.001356, 0.001256, 0.001163, 0.001076, 0.000996, 0.000921, 0.000851, 0.000787, 0.000727,
+		0.000671, 0.000619, 0.000571, 0.000527, 0.000486, 0.000447, 0.000412, 0.000380, 0.000349, 0.000321,
+		0.000295, 0.000272, 0.000250, 0.000229, 0.000210, 0.000193, 0.000177, 0.000163, 0.000149, 0.000137,
+		0.000126, 0.000114, 0.000105, 0.000096, 0.000088, 0.000080, 0.000073, 0.000067, 0.000061, 0.000056,
+		0.000051, 0.000046, 0.000042, 0.000039, 0.000035, 0.000032, 0.000029, 0.000026, 0.000024, 0.000022,
+		0.000020, 0.000018, 0.000016, 0.000015, 0.000013, 0.000012, 0.000011, 0.000010, 0.000009, 0.000008 };
+		double mnoj = sqrt((double)nseq * found_backs / (nseq + found_backs));
+		double sum_form = 0, sum_backm = 0;
+		for (i = 0; i < NBIN; i++)
+		{
+			sum_form += fr_all_for[i];
+			sum_backm += fr_all_back[i];
+			double dif = fabs(sum_form - sum_backm);
+			if (dif > lambda_kholm_smirm)lambda_kholm_smirm = dif;
+		}
+		lambda_kholm_smirm *= mnoj;
+		if (lambda_kholm_smirm >= stat_holm_smir_max)pvalue_kholm_smirm = pval_holm_smir[229];
+		else
+		{
+			if (lambda_kholm_smirm <= stat_holm_smir_min)pvalue_kholm_smirm = 1;
+			else
+			{
+				if (lambda_kholm_smirm > stat_holm_smir_min && lambda_kholm_smirm < stat_holm_smir_max)
+				{
+					double stat_holm_smir = stat_holm_smir_min;
+					for (i = 1; i < 230; i++)
+					{
+						stat_holm_smir += step_holm_smir;
+						if (stat_holm_smir > lambda_kholm_smirm)
+						{
+							pvalue_kholm_smirm = pval_holm_smir[i - 1];
+							break;
+						}
+					}
+				}
+			}
+		}
+		for (j = 0; j < TEN; j++)
+		{
+			double sum_ford = 0, sum_backd = 0;
+			for (i = 0; i < NBIN; i++)
+			{
+				sum_ford += fr_all_ford[j][i];
+				sum_backd += fr_all_backd[j][i];
+				double dif = fabs(sum_ford - sum_backd);
+				if (dif > lambda_kholm_smird[j])lambda_kholm_smird[j] = dif;
+			}
+			lambda_kholm_smird[j] *= mnoj;
+			if (lambda_kholm_smird[j] >= stat_holm_smir_max)pvalue_kholm_smird[j] = pval_holm_smir[229];
+			else
+			{
+				if (lambda_kholm_smird[j] <= stat_holm_smir_min)pvalue_kholm_smird[j] = 1;
+				else
+				{
+					if (lambda_kholm_smird[j] > stat_holm_smir_min && lambda_kholm_smird[j] < stat_holm_smir_max)
+					{
+						double stat_holm_smir = stat_holm_smir_min;
+						for (i = 1; i < 230; i++)
+						{
+							stat_holm_smir += step_holm_smir;
+							if (stat_holm_smir > lambda_kholm_smird[j])
+							{
+								pvalue_kholm_smird[j] = pval_holm_smir[i - 1];
+								break;
+							}
+						}
+					}
+				}
+			}
+		}
+	}
 	{
 		/*if ((out_log = fopen(file_log, "at")) == NULL)
 		{
@@ -1186,7 +1282,12 @@ int main(int argc, char* argv[])
 				printf("Input file %s can't be opened!\n", file_log);
 				exit(1);
 			}
-			fprintf(out_log, "Required %d\tAt least 1 genome sequences\t%d\t%d\t%s\n", height, perfect, notzero, message);			//Calculations are completed. 
+			fprintf(out_log, "Required %d\tAt least 1 genome sequences\t%d\t%d", height, perfect, notzero);
+			fprintf(out_log, "\t%f\t%g\t", lambda_kholm_smirm, pvalue_kholm_smirm);
+			for (j = 0; j < TEN; j++)fprintf(out_log, "\t%f", lambda_kholm_smird[j]);
+			fprintf(out_log, "\t");
+			for (j = 0; j < TEN; j++)fprintf(out_log, "\t%g", pvalue_kholm_smird[j]);
+			fprintf(out_log, "\t%s\n", message);
 			fclose(out_log);
 		}
 	}
@@ -1220,8 +1321,6 @@ int main(int argc, char* argv[])
 		printf("Input file %s can't be opened!", fileosta_di);
 		exit(1);
 	}
-	for (i = 0; i < NBIN; i++)fr_all_back[i] /= found_backs;
-	for (k = 0; k < TEN; k++)for (i = 0; i < NBIN; i++)fr_all_backd[k][i] /= found_backs;
 	int ista_m = 0, iend_m = NBIN - 1, dbin = NBIN / 10;
 	for (i = 0; i < NBIN; i++)
 	{
